@@ -8,6 +8,7 @@
 <title>Speisekarten Ulm – Preise vergleichen</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Archivo:wght@400;500;600;700;800&family=Newsreader:opsz,wght@6..72,600;6..72,700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
 <style>
 :root{
   --bg:#f4f5f2; --surface:#ffffff; --surface2:#eef1ec; --ink:#18211b; --muted:#5c6b60; --line:#dde3dc;
@@ -41,6 +42,9 @@ h1,h2,h3{font-family:Newsreader,Georgia,serif;line-height:1.05;margin:0}
 .searchbox input{flex:1;min-height:52px;border-radius:14px;border:1.5px solid var(--line);background:var(--surface);color:var(--ink);padding:0 16px;font-size:17px;font-family:inherit}
 .searchbox input:focus{outline:2px solid var(--green);outline-offset:1px;border-color:transparent}
 .btn{min-height:52px;padding:0 18px;border-radius:14px;border:0;background:var(--green);color:#fff;font-weight:700;font-size:15px;cursor:pointer;font-family:inherit}
+.btn-suggest{display:inline-flex;align-items:center;justify-content:center;text-decoration:none;background:var(--amber);color:#fff;box-shadow:0 2px 8px rgba(0,0,0,.18);white-space:nowrap}
+.btn-suggest:hover{background:#9a6414}
+@media(prefers-color-scheme:dark){.btn-suggest{color:#1a1206}}
 @media(prefers-color-scheme:dark){.btn{color:#0f1a13}}
 .chips{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}
 .chip{min-height:38px;padding:8px 14px;border-radius:999px;border:1px solid var(--line);background:var(--surface);color:var(--ink);font-weight:600;font-size:14px;cursor:pointer;font-family:inherit}
@@ -113,10 +117,72 @@ footer{margin-top:40px;font-size:13px;color:var(--muted);border-top:1px solid va
 mark{background:var(--amber-bg);color:inherit;padding:0 2px;border-radius:3px}
 .quick-examples{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}
 .quick-examples button{min-height:38px;border-radius:999px;border:1px solid var(--line);background:var(--surface2);padding:8px 13px;font-weight:600;cursor:pointer;font-family:inherit;color:var(--ink)}
+
+/* vorschlag */
+.suggest{background:var(--surface);border:2px solid var(--green);border-radius:20px;padding:22px}
+.suggest h2{font-size:30px}
+.suggest .explain{color:var(--muted);margin:8px 0 0;max-width:680px;font-size:15px}
+.suggest-form{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin-top:18px}
+@media(max-width:640px){.suggest-form{grid-template-columns:1fr}}
+.suggest-form .full{grid-column:1/-1}
+.suggest label{display:block;font-weight:700;font-size:14px;margin-bottom:6px}
+.suggest label .req{color:var(--red)}
+.suggest label .opt{color:var(--muted);font-weight:500}
+.suggest input,.suggest textarea{width:100%;min-height:52px;border-radius:14px;border:1.5px solid var(--line);background:var(--bg);color:var(--ink);padding:12px 16px;font-size:16px;font-family:inherit}
+.suggest textarea{min-height:52px;resize:vertical}
+.suggest input:focus,.suggest textarea:focus{outline:2px solid var(--green);outline-offset:1px;border-color:transparent}
+.suggest .big-btn{width:100%;min-height:58px;font-size:17px;margin-top:16px}
+.suggest .err{display:none;color:var(--red);font-weight:600;font-size:14px;margin-top:10px}
+.suggest-result{display:none;margin-top:18px;border-top:1px solid var(--line);padding-top:16px}
+.suggest-result label{display:block;font-weight:700;font-size:14px;margin-bottom:6px}
+.suggest-outrow{display:flex;gap:10px;flex-wrap:wrap}
+.suggest-outrow textarea{flex:1;min-width:220px}
+.btn-secondary{min-height:52px;padding:0 18px;border-radius:14px;border:1.5px solid var(--green);background:var(--surface);color:var(--green2);font-weight:700;font-size:15px;cursor:pointer;font-family:inherit}
+.suggest-actions{display:flex;gap:10px;flex-wrap:wrap;margin-top:12px}
+.suggest-actions .btn-secondary{flex:1;min-width:220px}
+.copied-note{font-size:13px;color:var(--green2);font-weight:600;min-height:18px;margin-top:8px}
+
+/* karte */
+.map-wrap{background:var(--surface);border:1px solid var(--line);border-radius:20px;overflow:hidden}
+#map{height:440px;width:100%;background:var(--surface2);z-index:1}
+@media(max-width:640px){#map{height:360px}}
+.map-bar{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;padding:12px 14px;border-top:1px solid var(--line)}
+.map-bar .hint{font-size:13px;color:var(--muted)}
+.map-toggle{min-height:44px;padding:0 16px;border-radius:12px;border:0;background:var(--green);color:#fff;font-weight:700;font-size:14px;cursor:pointer;font-family:inherit}
+@media(prefers-color-scheme:dark){.map-toggle{color:#0f1a13}}
+.map-toggle.off{background:var(--surface2);color:var(--ink);border:1.5px solid var(--line)}
+.map-pin{background:var(--green);color:#fff;border:2px solid #fff;border-radius:50%;width:28px;height:28px;display:flex;align-items:center;justify-content:center;font-size:12px;font-weight:800;font-family:Archivo,sans-serif;box-shadow:0 1px 5px rgba(0,0,0,.4)}
+@media(prefers-color-scheme:dark){.map-pin{background:#256845}}
+.leaflet-popup-content{font-family:Archivo,system-ui,sans-serif;font-size:14px;line-height:1.45;margin:12px 14px}
+.leaflet-popup-content .mp-name{font-weight:800;font-size:15px}
+.leaflet-popup-content .mp-addr{color:#5c6b60;margin:2px 0 6px}
+.leaflet-popup-content .mp-price{font-weight:700}
+.map-fallback{display:none;padding:18px;color:var(--muted);font-size:14px}
+/* detail view */
+.rest-link{color:inherit;text-decoration:underline;text-decoration-color:var(--green2);text-decoration-thickness:2px;text-underline-offset:3px;cursor:pointer}
+.rest-link:hover{color:var(--green2)}
+.rest-head h3 .rest-link{text-decoration:none;border-bottom:2px solid var(--green2)}
+.detail-view{padding-top:18px}
+.detail-back{position:sticky;top:10px;z-index:30;display:inline-flex;align-items:center;gap:8px;min-height:52px;padding:0 20px;border-radius:14px;border:0;background:var(--green);color:#fff;font-weight:800;font-size:16px;cursor:pointer;font-family:inherit;box-shadow:0 2px 10px rgba(0,0,0,.2)}
+@media(prefers-color-scheme:dark){.detail-back{color:#0f1a13}}
+.detail-head{margin-top:18px}
+.detail-head h2{font-size:clamp(32px,6vw,44px)}
+.detail-loc{color:var(--muted);font-size:15px;margin-top:6px}
+.detail-hours{background:var(--surface);border:2px solid var(--green);border-radius:18px;padding:18px;margin-top:18px}
+.detail-hours h3{font-size:24px;margin-bottom:8px}
+.detail-hours p{margin:6px 0;font-size:16px}
+.detail-hours .uncertain{color:var(--amber-ink);background:var(--amber-bg);padding:10px 12px;border-radius:10px;font-size:14px}
+.detail-menu{margin-top:22px}
+.detail-menu h3{font-size:26px;margin:22px 0 8px}
+.detail-menu .dblock{background:var(--surface);border:1px solid var(--line);border-radius:16px;padding:6px 18px 14px;margin-top:12px}
+.detail-menu .dblock h4{font-size:12px;letter-spacing:.08em;text-transform:uppercase;color:var(--muted);margin:12px 0 6px;font-family:Archivo,sans-serif}
+body.detail-open .wrap>*:not(#detailView){display:none !important}
+.leaflet-popup-content .mp-link{display:inline-block;margin-top:6px;font-weight:800;color:var(--green2)}
 </style>
 </head>
 <body>
 <div class="wrap">
+  <div id="detailView" class="detail-view hidden" aria-live="polite"></div>
   <header class="hero">
     <h1>Speisekarten <em>Ulm &amp; Umgebung</em></h1>
     <p class="lead">Alle belegten Preise auf einen Blick – oben der Vergleich der Gerichte, die es fast überall gibt, darunter Weißwein und dann jedes Restaurant mit Speisekarte, Mittagstisch und Getränken. Tippe ein Gericht ein, z.&nbsp;B. „Maultaschen“, und du siehst sofort, wo es am billigsten ist.</p>
@@ -124,7 +190,7 @@ mark{background:var(--amber-bg);color:inherit;padding:0 2px;border-radius:3px}
       <span class="pill"><span class="dot"></span> Stand: 8. Dezember 2026</span>
       <span class="pill"><span class="dot"></span> Offiziell = von der Karte / Website des Hauses</span>
       <span class="pill"><span class="dot" style="background:#d97706"></span> Portal = nur über ein Portal belegt, vor Ort prüfen</span>
-      <span class="pill">30 Restaurants erfasst</span>
+      <span class="pill">28 Restaurants erfasst</span>
     </div>
     <div class="quick-examples" aria-label="Beispiele">
       <button data-q="Maultaschen">Was kosten Maultaschen?</button>
@@ -135,10 +201,26 @@ mark{background:var(--amber-bg);color:inherit;padding:0 2px;border-radius:3px}
     </div>
   </header>
 
+  <!-- KARTE -->
+  <section id="karte" style="margin-top:22px">
+    <div class="sec-head">
+      <div><h2>Wo liegen die Lokale?</h2><p>Alle 28 Restaurants auf einer Karte – von Schelklingen im Westen bis Unterfahlheim im Osten, von Seligweiler im Norden bis Laupheim im Süden. Tippe auf eine Zahl: Dort stehen Name, Adresse und der Preis fürs panierte Schnitzel.</p></div>
+    </div>
+    <div class="map-wrap">
+      <div id="map" role="application" aria-label="Karte mit allen 28 Restaurants in Ulm und Umgebung"></div>
+      <div class="map-fallback" id="mapFallback">Die Karte konnte nicht geladen werden. Alle Restaurants mit Adressen stehen unten in der Liste „Alle Restaurants im Detail“.</div>
+      <div class="map-bar">
+        <span class="hint" id="mapHint">Zum Zoomen und Verschieben zuerst die Karte aktivieren – so blockiert sie das Scrollen nicht.</span>
+        <button class="map-toggle" id="mapToggle" type="button">Karte aktivieren</button>
+      </div>
+    </div>
+  </section>
+
   <div class="searchbar">
     <div class="searchbox">
       <input id="search" type="search" placeholder="Gericht, Wein oder Restaurant suchen … z. B. Schnitzel, Maultaschen, Riesling" aria-label="Suche nach Gericht, Wein oder Restaurant" autocomplete="off">
       <button class="btn" id="clearBtn" type="button">Zurücksetzen</button>
+      <a class="btn btn-suggest" id="suggestJump" href="#vorschlagen">Restaurant vorschlagen</a>
     </div>
     <div class="chips" id="chips">
       <button class="chip active" data-filter="alle">Alle</button>
@@ -175,14 +257,49 @@ mark{background:var(--amber-bg);color:inherit;padding:0 2px;border-radius:3px}
   <!-- RESTAURANTS -->
   <section id="restaurants" data-section>
     <div class="sec-head">
-      <div><h2>Alle Restaurants im Detail</h2><p>Pro Haus: Speisekarte, Mittagstisch extra, Weißwein ausführlich, Bier nur klein darunter. „Preis fehlt“ heißt: bis 8.12.2026 kein Preis belegt – nichts erfunden.</p></div>
+      <div><h2>Alle Restaurants im Detail</h2><p>Tippe auf einen Wirtschaftsnamen – dort siehst du zuerst die Öffnungszeiten und dann die gesamte Karte. Pro Haus: Speisekarte, Mittagstisch extra, Weißwein ausführlich, Bier nur klein darunter. „Preis fehlt“ heißt: bis 8.12.2026 kein Preis belegt – nichts erfunden.</p></div>
     </div>
     <div class="rest-grid" id="restGrid"></div>
     <div class="empty" id="emptyState">Kein Treffer für diese Suche. Tipp: kürzer suchen, z. B. nur „Schnitzel“ oder „Riesling“ – oder auf „Zurücksetzen“ tippen.</div>
   </section>
 
+  <!-- RESTAURANT VORSCHLAGEN -->
+  <section id="vorschlagen" data-section>
+    <div class="suggest">
+      <h2>Restaurant vorschlagen</h2>
+      <p class="explain">Vorschlag als GitHub-Issue öffnen: Ich schaue jeden Morgen einmal nach neuen Vorschlägen.</p>
+      <form class="suggest-form" id="suggestForm" novalidate>
+        <div>
+          <label for="sugName">Name der Wirtschaft <span class="req">*</span></label>
+          <input id="sugName" type="text" placeholder="z. B. Gasthof Sonne" autocomplete="off">
+        </div>
+        <div>
+          <label for="sugOrt">Ort <span class="req">*</span></label>
+          <input id="sugOrt" type="text" placeholder="z. B. Ulm oder Neu-Ulm" autocomplete="off">
+        </div>
+        <div class="full">
+          <label for="sugHint">Hinweis <span class="opt">(optional)</span></label>
+          <input id="sugHint" type="text" placeholder="z. B. Adresse – oder was man dort essen soll" autocomplete="off">
+        </div>
+      </form>
+      <button class="btn big-btn" id="sugMake" type="button">Vorschlag fertig machen</button>
+      <div class="err" id="sugErr">Bitte Name der Wirtschaft und Ort ausfüllen – beides wird gebraucht.</div>
+      <div class="suggest-result" id="sugResult">
+        <label for="sugOut">Dein fertiger Vorschlag:</label>
+        <div class="suggest-outrow">
+          <textarea id="sugOut" rows="2" readonly></textarea>
+          <button class="btn-secondary" id="sugCopy" type="button">Text kopieren</button>
+        </div>
+        <div class="copied-note" id="sugCopied" aria-live="polite"></div>
+        <div class="suggest-actions">
+          <button class="btn-secondary" id="sugIssue" type="button">Als GitHub-Issue öffnen</button>
+        </div>
+      </div>
+    </div>
+  </section>
+
   <footer>
-    <p><strong>So wächst die Liste:</strong> Jede neu gefundene Karte wird vollständig gespeichert – nicht nur die Vergleichsgerichte oben, sondern die ganze Speise- und Getränkekarte je Restaurant, damit man später auch nach anderen Gerichten suchen und die Vergleiche erweitern kann. Jede Karte kommt mit Quelle und Datum dazu. Stand dieser Version: 8. Dezember 2026. Preise können sich ändern – Portal-Preise (orange) bitte vor Ort prüfen. Mittagstisch Lindenmeir gilt 7.–10.12., Gerberhaus 7.–11.12., Haberfelder 7.–13.12.2026 (alle Gerichte 11,50 €). Neu dazu: Silberwald und Henry's in Ludwigsfeld, St. Martin in Unterfahlheim (nicht Unterpfalzheim, ca. 15 km östlich, außerhalb 10 km) und Haberfelder in Ulm – ein Lokal „Haberschlachter“ gibt es in Ulm nicht, Haberschlachter Heuchelberg ist ein Rotwein (Trollinger mit Lemberger). Außerdem neu: Hirsch und Adler in Grimmelfingen (ein „Krimmelfingen“ gibt es nicht) und das Posthorn in Neu-Ulm. Beim Hirsch Grimmelfingen sind alle Preise nur Portal und vermutlich veraltet; beim Posthorn sind die Schnitzel-Preise von Feb. 2024 als veraltet markiert. Neueste Ergänzungen: Sportgaststätte Kupferdach, Sportweg 15, Nersingen-Straß (Sportheim des FC Straß, ca. 2,1 km von St. Martin Unterfahlheim, am Sportplatz in Straß – nicht direkt am Sportplatz Unterfahlheim), mit vollständiger Karte (Pizza, Pasta, indisch, chinesisch, Burger, Fisch u. a.). Öffnungszeiten dort widersprüchlich/unklar, Weißweinpreise aus älterem Bestellsystem (ca. 595 Tage alt). Und: 3 Mohren, Marktplatz 20, 88471 Laupheim (Tel 07392 9679985, ca. 20 km südlich von Ulm, außerhalb 10 km) mit vollständiger Karte – alle Preise nur Portal speisekarte.de, Bearbeitungsstand 13.03.2024, vermutlich veraltet, vor Besuch prüfen, laut Bewertung vom 24.10.2026 inzwischen deutlich höher; sie zählen in den Vergleichen oben nicht als günstigste Preise. Offizielle Website am 8.12.2026 nicht erreichbar, Weißweinpreis fehlt komplett. Nicht verwechseln mit Drei Mohren Garmisch-Partenkirchen und Drei Mohren Mietingen. Neueste Ergänzung: Restaurant Zur Lochmühle, Gerbergasse 6, 89073 Ulm (Fischerviertel, an der Blau, Tel 0731 67305, Mo–So 11–23 Uhr, warme Küche bis 21 Uhr, Dienstag-Mittag möglich) mit vollständiger Karte – offizielles PDF © 2026/1, Stand 8.12.2026, schwäbisch-bayerisch, 100 Plätze innen, 160 außen. Dort kein Cordon Bleu auf der Karte und kein Beleg für selbst geklopft/dünn beim Schnitzel; Mittagstisch nur als täglich wechselnde Tageskarte ohne online Preise – Preis fehlt. Neueste Ergänzung: Jakobsruhe – Ristorante Pizzeria Biergarten, An der Goldern Hecke 3, 89231 Neu-Ulm (Weststadt), Tel 0731 81582, Website jakobsruhe.de, Mo+Di Ruhetag, Mi–Sa 11:30–14:00 und 17:00–21:30 Uhr, So 11:30–15:00 und 16:00–20:00 Uhr, Dienstag-Mittag nicht möglich – mit vollständiger offizieller Karte (Stand 8.12.2026): italienisch, Holzofenpizza, Biergarten. Schnitzel, Maultaschen, Käsespätzle, Zwiebelrostbraten und Cordon Bleu sind dort nicht auf der Karte; Mittagstisch nur als wechselnde Wochenkarte ohne online belegten Preis, Kinderkarte ohne Preis belegt – jeweils „Preis fehlt“, keine Flaschenweinpreise in der regulären Karte. Damit sind es jetzt 30 Restaurants.</p>
+    <p><strong>So wächst die Liste:</strong> Jede neu gefundene Karte wird vollständig gespeichert – nicht nur die Vergleichsgerichte oben, sondern die ganze Speise- und Getränkekarte je Restaurant, damit man später auch nach anderen Gerichten suchen und die Vergleiche erweitern kann. Jede Karte kommt mit Quelle und Datum dazu. Stand dieser Version: 8. Dezember 2026. Preise können sich ändern – Portal-Preise (orange) bitte vor Ort prüfen. Mittagstisch Lindenmeir gilt 7.–10.12., Gerberhaus 7.–11.12., Haberfelder 7.–13.12.2026 (alle Gerichte 11,50 €). Neu dazu: Silberwald und Henry's in Ludwigsfeld, St. Martin in Unterfahlheim (nicht Unterpfalzheim, ca. 15 km östlich, außerhalb 10 km) und Haberfelder in Ulm – ein Lokal „Haberschlachter“ gibt es in Ulm nicht, Haberschlachter Heuchelberg ist ein Rotwein (Trollinger mit Lemberger). Außerdem neu: Hirsch und Adler in Grimmelfingen (ein „Krimmelfingen“ gibt es nicht) und das Posthorn in Neu-Ulm. Beim Hirsch Grimmelfingen sind alle Preise nur Portal und vermutlich veraltet; beim Posthorn sind die Schnitzel-Preise von Feb. 2024 als veraltet markiert. Neueste Ergänzungen: Sportgaststätte Kupferdach, Sportweg 15, Nersingen-Straß (Sportheim des FC Straß, ca. 2,1 km von St. Martin Unterfahlheim, am Sportplatz in Straß – nicht direkt am Sportplatz Unterfahlheim), mit vollständiger Karte (Pizza, Pasta, indisch, chinesisch, Burger, Fisch u. a.). Öffnungszeiten dort widersprüchlich/unklar, Weißweinpreise aus älterem Bestellsystem (ca. 595 Tage alt). Und: 3 Mohren, Marktplatz 20, 88471 Laupheim (Tel 07392 9679985, ca. 20 km südlich von Ulm, außerhalb 10 km) mit vollständiger Karte – alle Preise nur Portal speisekarte.de, Bearbeitungsstand 13.03.2024, vermutlich veraltet, vor Besuch prüfen, laut Bewertung vom 24.10.2026 inzwischen deutlich höher; sie zählen in den Vergleichen oben nicht als günstigste Preise. Offizielle Website am 8.12.2026 nicht erreichbar, Weißweinpreis fehlt komplett. Nicht verwechseln mit Drei Mohren Garmisch-Partenkirchen und Drei Mohren Mietingen. Neueste Ergänzung: Restaurant Zur Lochmühle, Gerbergasse 6, 89073 Ulm (Fischerviertel, an der Blau, Tel 0731 67305, Mo–So 11–23 Uhr, warme Küche bis 21 Uhr, Dienstag-Mittag möglich) mit vollständiger Karte – offizielles PDF © 2026/1, Stand 8.12.2026, schwäbisch-bayerisch, 100 Plätze innen, 160 außen. Dort kein Cordon Bleu auf der Karte und kein Beleg für selbst geklopft/dünn beim Schnitzel; Mittagstisch nur als täglich wechselnde Tageskarte ohne online Preise – Preis fehlt. Neueste Ergänzung: Jakobsruhe – Ristorante Pizzeria Biergarten, An der Goldern Hecke 3, 89231 Neu-Ulm (Weststadt), Tel 0731 81582, Website jakobsruhe.de, Mo+Di Ruhetag, Mi–Sa 11:30–14:00 und 17:00–21:30 Uhr, So 11:30–15:00 und 16:00–20:00 Uhr, Dienstag-Mittag nicht möglich – mit vollständiger offizieller Karte (Stand 8.12.2026): italienisch, Holzofenpizza, Biergarten. Schnitzel, Maultaschen, Käsespätzle, Zwiebelrostbraten und Cordon Bleu sind dort nicht auf der Karte; Mittagstisch nur als wechselnde Wochenkarte ohne online belegten Preis, Kinderkarte ohne Preis belegt – jeweils „Preis fehlt“, keine Flaschenweinpreise in der regulären Karte. Damit sind es jetzt 28 Restaurants.</p>
   </footer>
 </div>
 
@@ -199,7 +316,7 @@ var compare=[
    {r:'Hirsch, Erbach-Dellmensingen',p:13.00,src:'Portal',note:'Nur Mitnahme (Portal)'},
    {r:'Blauflesch, Ulm',p:13.80,src:'Offiziell',note:'Nur donnerstags ab 17 Uhr, Schnitzelkarte'},
    {r:'Neue Welt',p:14.00,src:'Portal',note:'Spanne 14,00–14,90 €, nur abends'},
-   {r:'Allgäuer Hof',p:15.50,src:'Portal',note:'Portal-Sammeleintrag, auch Pfannkuchenhaus'},
+   {r:'Allgäuer Hof',p:15.50,src:'Portal',note:'Portal'},
    {r:'Kupferdach, Nersingen-Straß',p:15.50,src:'Offiziell',note:'Schnitzel vom Schwein – nicht als Wiener Art bezeichnet, kein Beleg für selbst geklopft/dünn · Pute 16,00 €'},
    {r:'Zum Schatten, Ulm',p:16.40,src:'Offiziell',note:'Wiener Art'},
    {r:'St. Martin, Unterfahlheim',p:16.90,src:'Offiziell',note:'Auf Wunsch paniert vom Schwein – unklar: Aufpreis paniert statt natur 1,00 €, daher evtl. 17,90 €'},
@@ -208,7 +325,6 @@ var compare=[
    {r:'Lindenmeir, Herrlingen',p:18.50,src:'Offiziell',note:'Vom Landschwein, nur Do-Thementag, derzeit ausgesetzt'},
    {r:'Söflinger Wirtshaus',p:18.50,src:'Offiziell',note:'Wiener Art'},
    {r:'Seligweiler',p:18.90,src:'Offiziell',note:'Schwein, paniert'},
-   {r:'Gasthof zur Post, Neu-Ulm',p:19.50,src:'Offiziell',note:''},
    {r:'Klingenstein, Blaustein',p:19.80,src:'Offiziell',note:'Wirtshausschnitzel, Di nur abends'},
    {r:'Lochmühle, Ulm',p:19.80,src:'Offiziell',note:'Schweineschnitzel Wiener Art mit Pommes · Kein Beleg für selbst geklopft/dünn · Putenschnitzel Wiener Art 20,80 €'},
    {r:'Drei Kannen, Ulm',p:21.90,src:'Offiziell',note:'Wiener Art'},
@@ -219,7 +335,7 @@ var compare=[
    {r:'Rössle, Ermingen',p:10.00,src:'Portal',note:'Dienstags Ruhetag'},
    {r:'3 Mohren, Laupheim',p:10.20,src:'Portal',stale:true,note:'3 Maultaschen mit gemischtem Salat · Portal, Stand März 2024, vermutlich veraltet – zählt nicht als günstigster Preis, vor Besuch prüfen · Dazu als Suppe: 2 Maultaschen in der Brühe 4,30 € (ebenfalls veraltet)'},
    {r:'Neue Welt',p:12.90,src:'Portal',note:'Nur abends'},
-   {r:'Allgäuer Hof',p:12.90,src:'Portal',note:'Portal-Sammeleintrag, auch Pfannkuchenhaus'},
+   {r:'Allgäuer Hof',p:12.90,src:'Portal',note:'Portal'},
    {r:'St. Martin, Unterfahlheim',p:12.90,src:'Offiziell',note:'G\'schmälzt mit Kartoffelsalat – günstigste Gruppe'},
    {r:'Stellwerk, Schelklingen',p:14.80,src:'Offiziell',note:''},
    {r:'Adler, Grimmelfingen',p:15.90,src:'Offiziell',note:'Gemüse-Frischkäsemaultaschen, hausgemacht'},
@@ -235,10 +351,9 @@ var compare=[
    {r:'3 Mohren, Laupheim',p:9.50,src:'Portal',stale:true,note:'Kässpätzle mit gemischtem Salat · Portal, Stand März 2024, vermutlich veraltet – zählt nicht als günstigster Preis, vor Besuch prüfen'},
    {r:'Zum Schatten, Ulm',p:9.90,src:'Offiziell',note:'Als Beilage belegt'},
    {r:'Rössle, Ermingen',p:10.00,src:'Portal',note:'Dienstags Ruhetag'},
-   {r:'Allgäuer Hof',p:11.90,src:'Portal',note:'Portal-Sammeleintrag, auch Pfannkuchenhaus'},
+   {r:'Allgäuer Hof',p:11.90,src:'Portal',note:'Portal'},
    {r:'St. Martin, Unterfahlheim',p:13.60,src:'Offiziell',note:'Mit Röstzwiebel und grünem Salat – zweitgünstigstes Hauptgericht nach Zum Schatten (Beilage)'},
    {r:'Stellwerk, Schelklingen',p:13.80,src:'Offiziell',note:''},
-   {r:'Gasthof zur Post, Neu-Ulm',p:14.50,src:'Offiziell',note:''},
    {r:'Adler, Grimmelfingen',p:14.90,src:'Offiziell',note:'Ulmer Käsespätzle 13,90 €'},
    {r:'Kupferdach, Nersingen-Straß',p:15.00,src:'Offiziell',note:'Käse Spätzle mit Röstzwiebeln und Beilagensalat'},
    {r:'Seligweiler',p:15.40,src:'Offiziell',note:''},
@@ -259,7 +374,6 @@ var compare=[
    {r:'Kupferdach, Nersingen-Straß',p:27.90,src:'Offiziell',note:'Schwäbischer Zwiebelrostbraten mit Spätzle · Allgäuer Rostbraten mit Käsespätzle 29,90 €'},
    {r:'St. Martin, Unterfahlheim',p:28.90,src:'Offiziell',note:'200 g'},
    {r:'Seligweiler',p:29.90,src:'Offiziell',note:'Rostbraten'},
-   {r:'Gasthof zur Post, Neu-Ulm',p:31.00,src:'Offiziell',note:'Rostbraten'},
    {r:'Gerberhaus, Ulm',p:32.80,src:'Offiziell',note:''},
    {r:'Lochmühle, Ulm',p:32.80,src:'Offiziell',note:'Zwiebelrostbraten vom Rinderrücken auf Kässpätzle'},
    {r:'Drei Kannen, Ulm',p:32.90,src:'Offiziell',note:''},
@@ -384,14 +498,11 @@ var rests=[
  {name:'Neue Welt',loc:'Ulm / Söflingen',src:'Portal',hint:'Nur über Portal belegt · Nur abends',
   food:[['Schnitzel',14.00,'Spanne 14,00–14,90 € (Portal)'],['Maultaschen',12.90,'Portal']],
   lunch:null, wine:null, drinks:null},
- {name:'Allgäuer Hof',loc:'Ulm',src:'Portal',hint:'Nur über Portal belegt – Portal-Sammeleintrag, siehe auch Pfannkuchenhaus',
+ {name:'Allgäuer Hof',loc:'Fischergasse 12, 89073 Ulm',src:'Portal',hint:'Nur über Portal belegt · Das Erste Ulmer Pfannkuchenhaus ist dasselbe Haus an derselben Adresse – kein eigener Eintrag, die Preise hier sind die des Allgäuer Hofs',
   food:[['Schnitzel',15.50,'Portal'],['Maultaschen',12.90,'Portal'],['Käsespätzle',11.90,'Portal']],
   lunch:null,
   wine:[['Bianco di Custoza',5.90,'Glasgröße nicht belegt · Portal'],['Grauburgunder',5.90,'Glasgröße nicht belegt · Portal']],
   drinks:null},
- {name:'Erstes Ulmer Pfannkuchenhaus',loc:'Ulm',src:'Portal',hint:'Im Portal-Sammeleintrag mit dem Allgäuer Hof zusammengefasst – Einzelzuordnung der Preise nicht belegt',
-  food:[['Schnitzel',null,'Einzelpreis nicht belegt – Portal-Sammeleintrag Allgäuer Hof: 15,50 €'],['Maultaschen',null,'Einzelpreis nicht belegt – Portal-Sammeleintrag: 12,90 €'],['Käsespätzle',null,'Einzelpreis nicht belegt – Portal-Sammeleintrag: 11,90 €']],
-  lunch:null, wine:null, drinks:null},
  {name:'Hirsch',loc:'Erbach-Dellmensingen · Süd',src:'Portal',hint:'Nur Portal-Mitnahme · Dienstags mittags möglich',
   food:[['Schnitzel',13.00,'Nur Mitnahme (Portal)'],['Cordon Bleu',14.50,'Nur Mitnahme (Portal)']],
   lunch:null, wine:null, drinks:null},
@@ -400,9 +511,6 @@ var rests=[
   lunch:null,
   wine:[['Weißwein offen','5,70–7,20 €','0,2 l · 0,5 l: 13,00 € · Stand Nov. 2024'],['Sauvignon Blanc (Flasche)',25.00,'0,75 l'],['Riesling Varidor (Flasche)',26.00,'0,75 l'],['Grüner Veltliner (Flasche)',27.00,'0,75 l'],['Pinot Grigio (Flasche)',27.00,'0,75 l'],['Lugana (Flasche)',29.00,'0,75 l']],
   drinks:[['Bier',4.90,'0,5 l · Stand Nov. 2024']]},
- {name:'Gasthof zur Post',loc:'Neu-Ulm · Ost',src:'Offiziell',hint:'',
-  food:[['Paniertes Schnitzel',19.50,''],['Kässpätzle',14.50,''],['Rostbraten',31.00,'']],
-  lunch:null, wine:null, drinks:null},
  {name:'Gut Holz',loc:'Neu-Ulm · Ost',src:'Offiziell',hint:'Nur Flädlesuppe belegt',
   food:[['Flädlesuppe',5.90,'Einzig belegter Preis'],['Schnitzel',null,'Kein Preis belegt']],
   lunch:null, wine:null, drinks:null},
@@ -441,7 +549,7 @@ var rests=[
   lunch:null,
   wine:[['Weißwein pur',null,'Preis fehlt – nur Weißweinschorle in der Karte'],['Weißweinschorle',5.20,'0,2 l']],
   drinks:null},
- {name:'Hotel Restaurant Posthorn',loc:'Hermann-Köhl-Straße 18, 89231 Neu-Ulm · Tel 0731 76711 · Mo/Di/Do/Fr/Sa ab 17 Uhr, Mittwoch Ruhetag, Sonntag 10:30–14 und 17–22 Uhr · Dienstags kein Mittagessen',src:'Offiziell',hint:'Aktuelle Preise Stand Nov. 2026 (Kompass, aus offizieller Website) · Bewertung von 2019 berichtet, man hört aus der Küche das Klopfen der Schnitzel',
+ {name:'Hotel Restaurant Posthorn',loc:'Hermann-Köhl-Straße 18, 89231 Neu-Ulm · Tel 0731 76711 · Mo/Di/Do/Fr/Sa 17:00–22:00 Uhr, Mittwoch Ruhetag, So/Feiertag 10:30–14:00 und 17:00–22:00 Uhr · Dienstags kein Mittagessen',src:'Offiziell',hint:'Aktuelle Preise Stand Nov. 2026 (Kompass, aus offizieller Website) · Bewertung von 2019 berichtet, man hört aus der Küche das Klopfen der Schnitzel',
   food:[['Hähnchenbrust',19.90,'Stand Nov. 2026'],['Lachsfilet',22.90,'Stand Nov. 2026'],['Thunfischsteak',21.90,'Stand Nov. 2026'],['Entenbrust',24.90,'Stand Nov. 2026'],['Steak vom Rind','29,90–44,90 €','Stand Nov. 2026'],['Tofu-Pad Thai',16.90,'Stand Nov. 2026'],['Gemüse-Curry',16.90,'Stand Nov. 2026'],['Spinat-Ricotta-Ravioli',17.90,'Stand Nov. 2026'],['Cordon-Bleu',14.80,'Älterer Preis Feb. 2024 – veraltet'],['Jäger-/Rahm-/Paprikaschnitzel',13.90,'Älterer Preis Feb. 2024 – veraltet'],['Wienerschnitzel vom Kalb',18.90,'Älterer Preis Feb. 2024 – veraltet'],['Paniertes Schweineschnitzel Wiener Art',null,'Preis fehlt'],['Maultaschen',null,'Preis fehlt'],['Käsespätzle',null,'Preis fehlt'],['Zwiebelrostbraten',null,'Preis fehlt']],
   lunch:null, wine:null, drinks:null},
  {name:'Sportgaststätte Kupferdach',loc:'Sportweg 15, 89278 Nersingen (Ortsteil Straß, Sportheim des FC Straß) · Tel 07308 42169 · Ca. 2,1 km vom Landgasthof St. Martin in Unterfahlheim · Am Sportplatz in Straß, nicht direkt am Sportplatz Unterfahlheim · Öffnungszeiten unklar/widersprüchlich: neueres Bestellsystem Mo–Sa 11–14 und 17–22:45 Uhr, So 11–22:45 Uhr, kein Ruhetag; ältere Angabe Mo Ruhetag – dienstags mittags 11–14 Uhr nach neueren Quellen möglich, vor Besuch anrufen',src:'Offiziell',hint:'Volle Karte gespeichert (Stand 8.12.2026, offizielle Bestellseite) – Küche: Pizza, Pasta, indisch und chinesisch, kein klassisches schwäbisches Wirtshaus · Keine Maultaschen auf der Karte · Schnitzel heißt nicht „Wiener Art“, kein Beleg für selbst geklopft/dünn · Weißwein nur aus älterem Bestellsystem (ca. 595 Tage alt, Portal/älter)',
@@ -704,6 +812,115 @@ var rests=[
   drinks:[['Rotwein: Chianti',7.00,'0,25 l'],['Rotwein: Montepulciano',6.00,'0,25 l'],['Rotwein: Primitivo',9.00,'0,25 l'],['Rotwein: Lambrusco',6.00,'0,25 l'],['Rotweinschorle',5.50,'0,25 l'],['Rosé Chiaretto',6.00,'0,25 l'],['Prosecco',6.00,''],['Aperol Spritz',7.00,''],['Hugo',7.00,''],['Lillet',7.00,'']]}
 ];
 
+/* ---------- Oeffnungszeiten (nur was ermittelt wurde, Stand 8.12.2026) ---------- */
+var hoursData=[
+ {h:'Vollständige Öffnungszeiten nicht ermittelt.',n:'Bekannt nur: Mittagstisch 7.–10.12.2026 (je 13,50 €). Schnitzel-Thementag donnerstags derzeit wegen Krankheitsfall ausgesetzt. Stand: 8. Dezember 2026.'},
+ {h:'Dienstags nur abends geöffnet.',n:'Weitere Tage/Zeiten nicht vollständig ermittelt. Stand: 8. Dezember 2026.'},
+ {h:'Öffnungszeiten nicht ermittelt.',n:'Kein genauer Zeitplan belegt. Stand: 8. Dezember 2026.'},
+ {h:'Mittagsbuffet Di–Fr belegt.',n:'Vollständige Öffnungszeiten nicht ermittelt. Stand: 8. Dezember 2026.'},
+ {h:'Öffnungszeiten nicht ermittelt.',n:'Bekannt nur: Mittagstisch 7.–11.12.2026 und Winterkarte. Stand: 8. Dezember 2026.'},
+ {h:'Mi–So ab 17 Uhr · Mo/Di geschlossen (Ruhetag).',n:'Genaue Schließzeit nicht belegt. Stand: 8. Dezember 2026.'},
+ {h:'Dienstags Ruhetag.',n:'Übrige Öffnungszeiten nicht vollständig ermittelt – nur über Portal belegt. Stand: 8. Dezember 2026.'},
+ {h:'Dienstags nur abends geöffnet.',n:'Übrige Zeiten nicht vollständig ermittelt. Schnitzel wird frisch geklopft, Panade hausgemacht. Stand: 8. Dezember 2026.'},
+ {h:'Dienstags mittags 11–14 Uhr geöffnet. Schnitzelkarte nur donnerstags ab 17 Uhr.',n:'Vollständige Öffnungszeiten nicht ermittelt. Stand: 8. Dezember 2026.'},
+ {h:'Nur abends geöffnet.',n:'Genaue Zeiten nicht ermittelt – nur über Portal belegt. Stand: 8. Dezember 2026.'},
+ {h:'Öffnungszeiten nicht ermittelt.',n:'Nur über Portal belegt. Hinweis: Das Erste Ulmer Pfannkuchenhaus ist dasselbe Haus, Fischergasse 12 – kein eigener Eintrag. Stand: 8. Dezember 2026.'},
+ {h:'Dienstags mittags möglich (Portal-Mitnahme).',n:'Vollständige Öffnungszeiten nicht ermittelt – nur Portal-Mitnahme belegt. Stand: 8. Dezember 2026.'},
+ {h:'Öffnungszeiten nicht ermittelt.',n:'Autobahnrast/Hotel Seligweiler. Getränkepreise Stand November 2024. Stand: 8. Dezember 2026.'},
+ {h:'Öffnungszeiten nicht ermittelt.',n:'Kein Zeitplan belegt. Stand: 8. Dezember 2026.'},
+ {h:'Dienstags nur abends geöffnet.',n:'Übrige Zeiten nicht vollständig ermittelt, keine Preise online belegbar. Stand: 8. Dezember 2026.'},
+ {h:'Öffnungszeiten nicht ermittelt.',n:'Kein Zeitplan belegt. Stand: 8. Dezember 2026.'},
+ {h:'Di/Mi Ruhetag.',n:'Übrige Zeiten nicht vollständig ermittelt. Stand: 8. Dezember 2026.'},
+ {h:'Mo+Di Ruhetag · Mi–Sa 11–23 Uhr · So 11–23 Uhr.',n:'Aus der Adresse/Zeile des Hauses ermittelt. Stand: 8. Dezember 2026.'},
+ {h:'Täglich 10–22 Uhr.',n:'Aus der Zeile des Hauses ermittelt. Stand: 8. Dezember 2026.'},
+ {h:'Mo–Do 10–23 Uhr · Fr Ruhetag · Sa/So 10–22 Uhr.',n:'Augsburger Str. 22, Unterfahlheim (nicht Unterpfalzheim). Stand: 8. Dezember 2026.'},
+ {h:'Mo–So ab 11 Uhr.',n:'Schließzeit nicht belegt. Stand: 8. Dezember 2026.'},
+ {h:'Dienstag Ruhetag · Mi/Do/Sa/So mittags geöffnet · Mo/Fr nur abends.',n:'Unsicher: Alle Preise nur Portal und vermutlich veraltet – Öffnungszeiten aus offizieller Angabe, vor Besuch prüfen. Stand: 8. Dezember 2026.'},
+ {h:'Mo–Fr nur 17:30–22:00 Uhr · Samstag Ruhetag · Sonntag 12–14 und 17:30–22 Uhr.',n:'Betriebsurlaub 23.12.2026–10.1.2027. Stand: 8. Dezember 2026.'},
+ {h:'Mo/Di/Do/Fr/Sa 17:00–22:00 Uhr · Mittwoch Ruhetag · So/Feiertag 10:30–14:00 und 17:00–22:00 Uhr.',n:'Dienstags kein Mittagessen. Stand: 8. Dezember 2026.'},
+ {h:'Widersprüchlich / unklar – vor Besuch anrufen (07308 42169).',n:'Unsicher/widersprüchlich: Neueres Bestellsystem: Mo–Sa 11–14 und 17–22:45 Uhr, So 11–22:45 Uhr, kein Ruhetag. Ältere Angabe: Mo Ruhetag. Dienstags mittags 11–14 Uhr nach neueren Quellen möglich. Stand: 8. Dezember 2026.'},
+ {h:'Mo–Fr 10–14 und 17–23 Uhr · Samstag Ruhetag · So 10–14 und 17–22/23 Uhr. Küche 11:30–13:30 und 17–21:30 Uhr.',n:'Unsicher: Nur Portal (speisekarte.de), Stand März 2024, vermutlich veraltet. Dienstags mittags geöffnet. Stand: 8. Dezember 2026.'},
+ {h:'Mo–So 11–23 Uhr, warme Küche bis 21 Uhr.',n:'Dienstag-Mittag möglich. 100 Plätze innen, 160 außen. Stand: 8. Dezember 2026, offizielles PDF © 2026/1.'},
+ {h:'Mo+Di Ruhetag · Mi–Sa 11:30–14:00 und 17:00–21:30 Uhr · So 11:30–15:00 und 16:00–20:00 Uhr.',n:'Dienstag-Mittag nicht möglich. Stand: 8. Dezember 2026.'}
+];
+function normName(s){return (s||'').toLowerCase().replace(/ä/g,'a').replace(/ö/g,'o').replace(/ü/g,'u').replace(/ß/g,'ss');}
+function findRestIndex(str){
+  var t=normName(str);
+  /* exakter Treffer auf rests-Namen zuerst */
+  for(var i=0;i<rests.length;i++){if(normName(rests[i].name)===t) return i;}
+  if(t.indexOf('lindenmeir')>-1) return 0;
+  if(t.indexOf('klingenstein')>-1) return 1;
+  if(t.indexOf('soflinger')>-1) return 2;
+  if(t.indexOf('drei kannen')>-1) return 3;
+  if(t.indexOf('gerberhaus')>-1) return 4;
+  if(t.indexOf('schatten')>-1) return 5;
+  if(t.indexOf('rossle')>-1||t.indexOf('rössle')>-1) return 6;
+  if(t.indexOf('stellwerk')>-1) return 7;
+  if(t.indexOf('blauflesch')>-1) return 8;
+  if(t.indexOf('neue welt')>-1) return 9;
+  if(t.indexOf('allgauer')>-1) return 10;
+  if(t.indexOf('dellmensingen')>-1) return 11;
+  if(t.indexOf('seligweiler')>-1) return 12;
+  if(t.indexOf('gut holz')>-1) return 13;
+  if(t.indexOf('goldene traube')>-1||t.indexOf('witzighausen')>-1) return 14;
+  if(t.indexOf('insel vom stein')>-1) return 15;
+  if(t.indexOf('finninger')>-1) return 16;
+  if(t.indexOf('silberwald')>-1) return 17;
+  if(t.indexOf('henry')>-1) return 18;
+  if(t.indexOf('st. martin')>-1||t.indexOf('unterfahlheim')>-1) return 19;
+  if(t.indexOf('haberfelder')>-1) return 20;
+  if(t.indexOf('adler')>-1&&t.indexOf('grimmelfingen')>-1) return 22;
+  if(t.indexOf('hirsch')>-1&&t.indexOf('grimmelfingen')>-1) return 21;
+  if(t.indexOf('posthorn')>-1) return 23;
+  if(t.indexOf('kupferdach')>-1) return 24;
+  if(t.indexOf('3 mohren')>-1||t.indexOf('drei mohren')>-1||t.indexOf('laupheim')>-1) return 25;
+  if(t.indexOf('lochmuhle')>-1||t.indexOf('lochmühle')>-1) return 26;
+  if(t.indexOf('jakobsruhe')>-1) return 27;
+  if(t.indexOf('hirsch')>-1) return 11;
+  return -1;
+}
+function restLink(name,idx){
+  if(idx==null||idx<0) return name;
+  return '<a href="#detail" class="rest-link" data-rest-idx="'+idx+'">'+name+'</a>';
+}
+var savedScrollY=0, detailOpen=false;
+function openDetail(idx){
+  var R=rests[idx]; if(!R) return;
+  savedScrollY=window.scrollY||document.documentElement.scrollTop||0;
+  detailOpen=true;
+  var dv=document.getElementById('detailView');
+  var hd=hoursData[idx]||{h:'Öffnungszeiten nicht ermittelt.',n:'Stand: 8. Dezember 2026.'};
+  var html='<button type="button" class="detail-back" id="detailBack">← Zurück zur Übersicht</button>';
+  html+='<div class="detail-head"><h2>'+R.name+'</h2><div class="detail-loc">'+R.loc+(R.hint?' · '+R.hint:'')+'</div><div style="margin-top:8px">'+srcBadge(R.src)+'</div></div>';
+  html+='<div class="detail-hours"><h3>Öffnungszeiten</h3><p><strong>'+hd.h+'</strong></p><p class="small">'+hd.n+'</p>'+((hd.h.toLowerCase().indexOf('widersprüchlich')>-1||hd.h.toLowerCase().indexOf('nicht ermittelt')>-1||hd.n.toLowerCase().indexOf('unsicher')>-1)?'<p class="uncertain">Hinweis: Diese Zeiten sind unsicher, widersprüchlich oder nicht vollständig ermittelt – bitte vor dem Besuch prüfen / anrufen.</p>':'')+'</div>';
+  html+='<div class="detail-menu"><h3>Gesamte Speisekarte</h3>';
+  html+='<div class="dblock"><h4>Speisekarte – alle Gerichte</h4>'+R.food.map(function(it){return itemHtml(it);}).join('')+'</div>';
+  html+='<div class="dblock"><h4>Mittagstisch</h4>'+(R.lunch?'<div class="small" style="font-weight:700;color:var(--ink)">'+R.lunch.title+'</div>'+R.lunch.items.map(function(it){return itemHtml(it);}).join(''):'<div class="missing">Mittagstisch: Preis fehlt</div>')+'</div>';
+  html+='<div class="dblock"><h4>🍇 Weißwein ausführlich</h4>'+(R.wine?R.wine.map(function(it){return itemHtml(it);}).join(''):'<div class="missing">Weißweinpreis fehlt</div>')+'</div>';
+  html+='<div class="dblock small"><h4>Getränke (klein) – Bier u. a.</h4>'+(R.drinks?R.drinks.map(function(it){return itemHtml(it);}).join(''):'<div class="missing">Preis fehlt</div>')+'</div>';
+  html+='<button type="button" class="detail-back" id="detailBack2" style="margin-top:20px">← Zurück zur Übersicht</button></div>';
+  dv.innerHTML=html;
+  dv.classList.remove('hidden');
+  document.body.classList.add('detail-open');
+  var backFn=function(){closeDetail();};
+  document.getElementById('detailBack').addEventListener('click',backFn);
+  var b2=document.getElementById('detailBack2'); if(b2) b2.addEventListener('click',backFn);
+  window.scrollTo(0,0);
+}
+function closeDetail(){
+  var dv=document.getElementById('detailView');
+  dv.classList.add('hidden'); dv.innerHTML='';
+  document.body.classList.remove('detail-open');
+  detailOpen=false;
+  /* Leaflet nach dem Wiedereinblenden korrigieren */
+  try{ if(window.__ulmMap){ setTimeout(function(){window.__ulmMap.invalidateSize();},50);} }catch(e){}
+  window.scrollTo(0,savedScrollY);
+}
+document.addEventListener('click',function(e){
+  var a=e.target.closest&&e.target.closest('[data-rest-idx]');
+  if(a){e.preventDefault(); var idx=parseInt(a.getAttribute('data-rest-idx'),10); if(!isNaN(idx)) openDetail(idx);}
+});
+
 /* ---------- Render Vergleich ---------- */
 function srcBadge(s){return '<span class="badge-src '+(s==='Portal'?'src-portal':'src-off')+'">'+s+'</span>';}
 var cg=document.getElementById('compareGrid');
@@ -712,7 +929,7 @@ compare.forEach(function(cat){
   var html='<article class="card compare-card" data-cat="'+cat.id+'" data-search="'+(cat.title+' '+cat.rows.map(function(r){return r.r;}).join(' ')).toLowerCase()+'"><h3>'+cat.title+'</h3><div class="sub">'+cat.sub+'</div>';
   cat.rows.forEach(function(r){
     var cheap=!r.stale && r.p===min;
-    html+='<div class="row searchable '+(cheap?'is-cheap':'')+'" data-text="'+(cat.title+' '+r.r+' '+(r.note||'')).toLowerCase()+'"><div class="left"><div class="name">'+r.r+'</div><div class="tags">'+srcBadge(r.src)+(r.stale?'<span class="badge-src src-portal">vermutlich veraltet</span>':'')+(cheap?'<span class="badge-cheap">★ Günstigster</span>':'')+'</div>'+(r.note?'<div class="note">'+r.note+'</div>':'')+'</div><div class="price">'+fmt(r.p)+'</div></div>';
+    html+='<div class="row searchable '+(cheap?'is-cheap':'')+'" data-text="'+(cat.title+' '+r.r+' '+(r.note||'')).toLowerCase()+'"><div class="left"><div class="name">'+restLink(r.r,findRestIndex(r.r))+'</div><div class="tags">'+srcBadge(r.src)+(r.stale?'<span class="badge-src src-portal">vermutlich veraltet</span>':'')+(cheap?'<span class="badge-cheap">★ Günstigster</span>':'')+'</div>'+(r.note?'<div class="note">'+r.note+'</div>':'')+'</div><div class="price">'+fmt(r.p)+'</div></div>';
   });
   html+='</article>';
   cg.innerHTML+=html;
@@ -728,7 +945,7 @@ wineCompare.forEach(function(w,i){
     if(m){convMeta=' (umgerechnet '+fmtNum(conv25(parseFloat(m[1].replace(',','.'))))+'–'+fmt(conv25(parseFloat(m[2].replace(',','.'))))+' für 0,25 l)';}
     else{convMeta=' (umgerechnet '+fmt(conv25(w.p))+' für 0,25 l)';}
   }
-  wt.innerHTML+='<div class="wine-row searchable '+(cheap?'is-cheap':'')+'" data-text="'+(w.w+' '+w.r+' weißwein wein').toLowerCase()+'"><div><div class="wname">'+w.w+' – '+w.r+'</div><div class="wmeta">'+w.size+convMeta+(w.note?' · '+w.note:'')+'</div></div><div class="wprice">'+fmt(w.p)+(cheap?'<div><span class="badge-cheap">★ Günstigstes 0,25 l</span></div>':'')+'</div></div>';
+  wt.innerHTML+='<div class="wine-row searchable '+(cheap?'is-cheap':'')+'" data-text="'+(w.w+' '+w.r+' weißwein wein').toLowerCase()+'"><div><div class="wname">'+w.w+' – '+restLink(w.r,findRestIndex(w.r))+'</div><div class="wmeta">'+w.size+convMeta+(w.note?' · '+w.note:'')+'</div></div><div class="wprice">'+fmt(w.p)+(cheap?'<div><span class="badge-cheap">★ Günstigstes 0,25 l</span></div>':'')+'</div></div>';
 });
 
 /* ---------- Render Restaurants ---------- */
@@ -747,10 +964,10 @@ function itemHtml(it,extra){
   return '<div class="item searchable" data-text="'+((extra?extra+' ':'')+name+' '+dispD).toLowerCase()+'"><span>'+name+(dispD?'<span class="detail">'+dispD+'</span>':'')+'</span>'+price+'</div>';
 }
 var rg=document.getElementById('restGrid');
-rests.forEach(function(R){
+rests.forEach(function(R,Ridx){
   var lunchText=R.lunch?(' mittagstisch '+R.lunch.title+' '+R.lunch.items.map(function(f){return f[0];}).join(' ')):'';
   var allText=(R.name+' '+R.loc+' '+R.food.map(function(f){return f[0];}).join(' ')+' '+((R.wine||[]).map(function(f){return f[0];}).join(' '))+lunchText).toLowerCase();
-  var html='<article class="rest" data-text="'+allText+'"'+(R.lunch?' data-lunch="1"':'')+'><div class="rest-head"><div><h3>'+R.name+'</h3><div class="rest-loc">'+R.loc+(R.hint?' · '+R.hint:'')+'</div></div><div>'+srcBadge(R.src)+'</div></div><div class="rest-body">';
+  var html='<article class="rest" data-text="'+allText+'"'+(R.lunch?' data-lunch="1"':'')+'><div class="rest-head"><div><h3>'+restLink(R.name,Ridx)+'</h3><div class="rest-loc">'+R.loc+(R.hint?' · '+R.hint:'')+'</div></div><div>'+srcBadge(R.src)+'</div></div><div class="rest-body">';
   /* Speisekarte */
   html+='<div class="block"><h4>Speisekarte</h4>'+R.food.map(itemHtml).join('')+'</div>';
   /* Rechte Spalte */
@@ -827,9 +1044,116 @@ function apply(){
 }
 input.addEventListener('input',apply);
 document.getElementById('clearBtn').addEventListener('click',function(){input.value='';activeFilter='alle';document.querySelectorAll('.chip').forEach(function(c){c.classList.toggle('active',c.getAttribute('data-filter')==='alle');});apply();input.focus();});
+document.getElementById('suggestJump').addEventListener('click',function(e){e.preventDefault();document.getElementById('vorschlagen').scrollIntoView({behavior:'smooth',block:'start'});setTimeout(function(){document.getElementById('sugName').focus({preventScroll:true});},650);});
 document.getElementById('chips').addEventListener('click',function(e){var b=e.target.closest('.chip');if(!b)return;activeFilter=b.getAttribute('data-filter');document.querySelectorAll('.chip').forEach(function(c){c.classList.toggle('active',c===b);});apply();});
 document.querySelectorAll('[data-q]').forEach(function(b){b.addEventListener('click',function(){input.value=b.getAttribute('data-q');activeFilter='alle';document.querySelectorAll('.chip').forEach(function(c){c.classList.toggle('active',c.getAttribute('data-filter')==='alle');});apply();var target=document.querySelector('section[data-section]:not(.hidden)')||document.getElementById('restaurants');target.scrollIntoView({behavior:'smooth',block:'start'});});});
 apply();
+
+/* ---------- Restaurant vorschlagen ---------- */
+var sugName=document.getElementById('sugName'), sugOrt=document.getElementById('sugOrt'), sugHint=document.getElementById('sugHint'),
+    sugErr=document.getElementById('sugErr'), sugResult=document.getElementById('sugResult'), sugOut=document.getElementById('sugOut'),
+    sugCopied=document.getElementById('sugCopied');
+function sugText(){
+  var n=sugName.value.trim(), o=sugOrt.value.trim(), h=sugHint.value.trim();
+  if(!n||!o) return '';
+  return 'Bitte füge hinzu: '+n+', '+o+(h?' – '+h:'');
+}
+function sugCheck(){
+  var t=sugText();
+  if(!t){sugErr.style.display='block';sugResult.style.display='none';return '';}
+  sugErr.style.display='none';
+  return t;
+}
+document.getElementById('suggestForm').addEventListener('submit',function(e){e.preventDefault();document.getElementById('sugMake').click();});
+document.getElementById('sugMake').addEventListener('click',function(){
+  var t=sugCheck(); if(!t){(sugName.value.trim()?sugOrt:sugName).focus();return;}
+  sugOut.value=t;
+  sugCopied.textContent='';
+  sugResult.style.display='block';
+  sugResult.scrollIntoView({behavior:'smooth',block:'nearest'});
+});
+document.getElementById('sugCopy').addEventListener('click',function(){
+  if(!sugOut.value) return;
+  function done(){sugCopied.textContent='Kopiert.';}
+  if(navigator.clipboard&&navigator.clipboard.writeText){
+    navigator.clipboard.writeText(sugOut.value).then(done,function(){sugOut.select();document.execCommand('copy');done();});
+  }else{sugOut.select();document.execCommand('copy');done();}
+});
+document.getElementById('sugIssue').addEventListener('click',function(){
+  var t=sugCheck(); if(!t){(sugName.value.trim()?sugOrt:sugName).focus();return;}
+  sugOut.value=t;
+  var title='Neues Restaurant: '+sugName.value.trim()+', '+sugOrt.value.trim();
+  var body=t;
+  var url='https://github.com/carlde/Speisekarten/issues/new?title='+encodeURIComponent(title)+'&body='+encodeURIComponent(body);
+  window.open(url,'_blank','noopener');
+});
+</script>
+<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+<script>
+(function(){
+  var places=[
+   {n:'Gasthof Lindenmeir',a:'Herrlingen (Blaustein)',lat:48.41867786,lng:9.89804162,s:'Paniertes Schnitzel: 18,50 €'},
+   {n:'Klingenstein',a:'Blaustein',lat:48.41865372,lng:9.90905958,s:'Paniertes Schnitzel: 19,80 €'},
+   {n:'Söflinger Wirtshaus',a:'Neue Gasse 37, 89077 Ulm-Söflingen',lat:48.39434,lng:9.95515,s:'Paniertes Schnitzel: 18,50 €'},
+   {n:'Drei Kannen',a:'Hafenbad 31/1, 89073 Ulm',lat:48.401078,lng:9.993763,s:'Paniertes Schnitzel: 21,90 €'},
+   {n:'Gerberhaus',a:'Ulm (Innenstadt)',lat:48.39662971,lng:9.98913677,s:'Paniertes Schweineschnitzel: Preis fehlt – nur Wiener Schnitzel vom Kalb: 31,80 €'},
+   {n:'Zum Schatten',a:'Ulm',lat:48.39547619,lng:9.9551921,s:'Paniertes Schnitzel: 16,40 €'},
+   {n:'Rössle',a:'Ortsstraße 56, 89081 Ulm-Ermingen',lat:48.38099,lng:9.89761,s:'Paniertes Schnitzel: 12,00 €'},
+   {n:'Stellwerk',a:'Schelklingen',lat:48.37165888,lng:9.73488695,s:'Paniertes Schnitzel: 17,40 €'},
+   {n:'Blauflesch',a:'Lindenstraße 2, 89077 Ulm',lat:48.39585,lng:9.97319,s:'Paniertes Schnitzel: 13,80 € (nur Do ab 17 Uhr)'},
+   {n:'Neue Welt',a:'Ulm / Söflingen',lat:48.40457583,lng:10.00178177,s:'Paniertes Schnitzel: ab 14,00 €'},
+   {n:'Allgäuer Hof',a:'Fischergasse 12, 89073 Ulm',lat:48.395708,lng:9.988974,s:'Paniertes Schnitzel: 15,50 €'},
+   {n:'Hirsch',a:'Alte Landstraße 1, 89155 Erbach-Dellmensingen',lat:48.30018,lng:9.90687,s:'Paniertes Schnitzel: 13,00 € (nur Mitnahme)'},
+   {n:'Seligweiler',a:'Seligweiler, 89081 Ulm',lat:48.4561,lng:10.02754,s:'Paniertes Schnitzel: 18,90 €'},
+   {n:'Gut Holz',a:'Neu-Ulm',lat:48.39881873,lng:10.01553313,s:'Paniertes Schnitzel: Preis fehlt'},
+   {n:'Goldene Traube',a:'Dahlienstraße 2, 89250 Senden-Witzighausen',lat:48.31552,lng:10.10444,s:'Paniertes Schnitzel: Preis fehlt'},
+   {n:'Insel vom Stein',a:'Insel 1, 89231 Neu-Ulm',lat:48.3954,lng:9.99604,s:'Paniertes Schnitzel: Preis fehlt'},
+   {n:'Finninger Zum Kreuz',a:'Finningen (Neu-Ulm)',lat:48.381844,lng:10.075635,s:'Paniertes Schnitzel: Preis fehlt'},
+   {n:'Wirtshaus Silberwald',a:'Illerholzweg 30, 89231 Neu-Ulm-Ludwigsfeld',lat:48.35567,lng:10.00343,s:'Paniertes Schnitzel: 17,90 €'},
+   {n:"Henry's – Sportgaststätte Henry Huber",a:'Schwalbenweg 1, 89231 Neu-Ulm-Ludwigsfeld',lat:48.36539,lng:10.00585,s:'Paniertes Schnitzel: Preis fehlt'},
+   {n:'Gasthaus St. Martin',a:'Augsburger Str. 22, 89278 Nersingen-Unterfahlheim',lat:48.42874737,lng:10.15975915,s:'Paniertes Schnitzel: 16,90 €'},
+   {n:'Haberfelder – Ulmer Wirtshaus',a:'Neue Str. 56, 89073 Ulm',lat:48.3969991,lng:9.98866333,s:'Paniertes Schnitzel: 25,90 €'},
+   {n:'Hotel-Gasthof Hirsch',a:'Schultheißenstraße 9, 89081 Ulm-Grimmelfingen',lat:48.37321104,lng:9.93322852,s:'Paniertes Schnitzel: 13,00 € (Portal, vermutlich veraltet)'},
+   {n:'Hotel Gasthof Adler',a:'Kirchstraße 12, 89081 Ulm-Grimmelfingen',lat:48.37260473,lng:9.93490868,s:'Paniertes Schweineschnitzel: Preis fehlt – nur Wiener Kalbsschnitzel: 26,50 €'},
+   {n:'Hotel Restaurant Posthorn',a:'Hermann-Köhl-Straße 18, 89231 Neu-Ulm',lat:48.392882,lng:9.999871,s:'Paniertes Schnitzel: Preis fehlt'},
+   {n:'Sportgaststätte Kupferdach',a:'Sportweg 15, 89278 Nersingen-Straß',lat:48.413179,lng:10.145996,s:'Paniertes Schnitzel: 15,50 €'},
+   {n:'3 Mohren',a:'Marktplatz 20, 88471 Laupheim',lat:48.228652,lng:9.886013,s:'Paniertes Schnitzel: Preis fehlt'},
+   {n:'Restaurant Zur Lochmühle',a:'Gerbergasse 6, 89073 Ulm',lat:48.396886,lng:9.988715,s:'Paniertes Schnitzel: 19,80 €'},
+   {n:'Jakobsruhe – Ristorante · Pizzeria · Biergarten',a:'An der Goldern Hecke 3, 89231 Neu-Ulm',lat:48.38312,lng:9.99079,s:'Paniertes Schnitzel: Preis fehlt (nicht auf der Karte)'}
+  ];
+  var toggle=document.getElementById('mapToggle'), hint=document.getElementById('mapHint');
+  if(typeof L==='undefined'){
+    document.getElementById('map').style.display='none';
+    document.getElementById('mapFallback').style.display='block';
+    if(toggle) toggle.style.display='none';
+    if(hint) hint.textContent='Karte derzeit nicht verfügbar – alle Adressen stehen unten bei den Restaurants.';
+    return;
+  }
+  function esc(s){return s.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');}
+  var map=L.map('map',{scrollWheelZoom:false,dragging:false,touchZoom:false,doubleClickZoom:false,boxZoom:false,keyboard:false}); window.__ulmMap=map;
+  L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png',{maxZoom:19,attribution:'&copy; <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap</a>-Mitwirkende'}).addTo(map);
+  var bounds=[];
+  places.forEach(function(p,i){
+    var icon=L.divIcon({className:'',html:'<div class="map-pin">'+(i+1)+'</div>',iconSize:[28,28],iconAnchor:[14,14],popupAnchor:[0,-14]});
+    var ridx=-1; (function(){var t=p.n.toLowerCase(); /* map names match rests names mostly - use simple lookup via parent scope not available here, replicate */ })();
+    /* find rest index by matching place name keywords */
+    var pn=p.n.toLowerCase().replace(/ä/g,'a').replace(/ö/g,'o').replace(/ü/g,'u');
+    if(pn.indexOf('lindenmeir')>-1)ridx=0; else if(pn.indexOf('klingenstein')>-1)ridx=1; else if(pn.indexOf('soflinger')>-1)ridx=2; else if(pn.indexOf('drei kannen')>-1)ridx=3; else if(pn.indexOf('gerberhaus')>-1)ridx=4; else if(pn.indexOf('schatten')>-1)ridx=5; else if(pn.indexOf('rossle')>-1)ridx=6; else if(pn.indexOf('stellwerk')>-1)ridx=7; else if(pn.indexOf('blauflesch')>-1)ridx=8; else if(pn.indexOf('neue welt')>-1)ridx=9; else if(pn.indexOf('allgauer')>-1)ridx=10; else if(pn.indexOf('seligweiler')>-1)ridx=12; else if(pn.indexOf('gut holz')>-1)ridx=13; else if(pn.indexOf('goldene traube')>-1)ridx=14; else if(pn.indexOf('insel vom stein')>-1)ridx=15; else if(pn.indexOf('finninger')>-1)ridx=16; else if(pn.indexOf('silberwald')>-1)ridx=17; else if(pn.indexOf('henry')>-1)ridx=18; else if(pn.indexOf('st. martin')>-1)ridx=19; else if(pn.indexOf('haberfelder')>-1)ridx=20; else if(pn.indexOf('adler')>-1)ridx=22; else if(pn.indexOf('hirsch')>-1&&pn.indexOf('grimmelfingen')===-1&&p.a.indexOf('Grimmelfingen')===-1&&p.a.indexOf('Dellmensingen')>-1)ridx=11; else if(pn.indexOf('hirsch')>-1)ridx=21; else if(pn.indexOf('posthorn')>-1)ridx=23; else if(pn.indexOf('kupferdach')>-1)ridx=24; else if(pn.indexOf('3 mohren')>-1)ridx=25; else if(pn.indexOf('lochmuhle')>-1)ridx=26; else if(pn.indexOf('jakobsruhe')>-1)ridx=27;
+    var linkHtml=ridx>=0?'<br><a href="#detail" class="mp-link" data-rest-idx="'+ridx+'">Öffnungszeiten &amp; ganze Karte ansehen →</a>':'';
+    L.marker([p.lat,p.lng],{icon:icon}).addTo(map).bindPopup('<div class="mp-name">'+(i+1)+'. '+esc(p.n)+'</div><div class="mp-addr">'+esc(p.a)+'</div><div class="mp-price">'+esc(p.s)+'</div>'+linkHtml);
+    bounds.push([p.lat,p.lng]);
+  });
+  map.fitBounds(bounds,{padding:[28,28]});
+  var active=false;
+  function setActive(on){
+    active=on;
+    if(on){map.dragging.enable();map.touchZoom.enable();map.doubleClickZoom.enable();map.boxZoom.enable();map.keyboard.enable();map.scrollWheelZoom.enable();toggle.textContent='Karte sperren';toggle.classList.add('off');hint.textContent='Karte ist aktiv: ziehen zum Verschieben, scrollen / zwei Finger zum Zoomen. Mit „Karte sperren“ wieder normal weiterlesen.';}
+    else{map.dragging.disable();map.touchZoom.disable();map.doubleClickZoom.disable();map.boxZoom.disable();map.keyboard.disable();map.scrollWheelZoom.disable();map.closePopup();toggle.textContent='Karte aktivieren';toggle.classList.remove('off');hint.textContent='Zum Zoomen und Verschieben zuerst die Karte aktivieren – so blockiert sie das Scrollen nicht. Marker lassen sich auch so antippen.';}
+  }
+  /* Marker-Popups auch ohne Aktivierung erlauben: Klicks aufs Tippen zulassen, nur Gesten sind gesperrt */
+  map.dragging.disable();
+  if(toggle){toggle.addEventListener('click',function(){setActive(!active);if(active){document.getElementById('map').focus&&document.getElementById('map').focus();}});}
+})();
 </script>
 </body>
 </html>
