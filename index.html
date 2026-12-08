@@ -166,9 +166,9 @@ mark{background:var(--amber-bg);color:inherit;padding:0 2px;border-radius:3px}
   <section id="weisswein" data-section>
     <div class="wine-hero">
       <h2 style="font-size:30px">🍇 Weißwein-Vergleich</h2>
-      <p style="margin:6px 0 0;max-width:680px">Im Vordergrund, wie gewünscht: offener Weißwein im Glas – sortiert nach günstigstem Glas. Achte auf die Glasgröße: 0,125 l ist kein 0,25-l-Glas.</p>
+      <p style="margin:6px 0 0;max-width:680px">Im Vordergrund, wie gewünscht: offener Weißwein im Glas – sortiert nach günstigstem Glas. Achte auf die Glasgröße: 0,125 l ist kein 0,25-l-Glas. Steht ein Wein nur als 0,2-l-Glas auf der Karte, steht in Klammern der umgerechnete Preis für 0,25 l daneben – nur als Vergleichshilfe, kein echter Kartenpreis; sortiert wird weiter nach dem echten Glaspreis, und ein umgerechneter Preis zählt nicht als günstigster belegter Preis.</p>
       <div class="wine-table" id="wineTable"></div>
-      <p class="wine-note">Günstigstes 0,25-l-Glas überhaupt: Silberwald Ludwigsfeld – Gutedel und Riesling je 4,90 €. Danach Lindenmeir Riesling 5,20 €. Kupferdach Nersingen-Straß liegt mit 6,50 € (Chardonnay, Pinot Grigio, Grauburgunder, 0,25 l) im Mittelfeld – aber nur aus älterem Bestellsystem (ca. 595 Tage alt, Portal/älter), kein Riesling belegt. Teuerstes Glas: Gerberhaus ab 7,50 € (0,2 l). Neu: Lochmühle Ulm – günstigstes Glas dort Verrenberger Lindelberg Riesling 5,90 € (0,25 l), dazu Stettener Heuchelberg Riesling 6,20 €, Müller-Thurgau und Grüner Veltliner je 6,40 €, Pinot Grigio 7,20 €, Weinschorle weiß 4,70 €. Neu: Jakobsruhe Neu-Ulm – günstigstes Weißweinglas dort Frascati Secco und Pinot Grigio je 6,00 € (0,25 l, 0,5 l: 10,00 €), Weißweinschorle 5,50 € (0,25 l). Bei 3 Mohren in Laupheim fehlt der Weißweinpreis komplett – keine Getränkepreise belegt. Wo kein Weißweinpreis belegt ist, steht unten beim Restaurant „Weißweinpreis fehlt“.</p>
+      <p class="wine-note">Günstigstes 0,25-l-Glas überhaupt: Silberwald Ludwigsfeld – Gutedel und Riesling je 4,90 €. Danach Lindenmeir Riesling 5,20 €. Kupferdach Nersingen-Straß liegt mit 6,50 € (Chardonnay, Pinot Grigio, Grauburgunder, 0,25 l) im Mittelfeld – aber nur aus älterem Bestellsystem (ca. 595 Tage alt, Portal/älter), kein Riesling belegt. Teuerstes Glas: Gerberhaus ab 7,50 € (0,2 l, umgerechnet 9,38 € für 0,25 l). Neu: Lochmühle Ulm – günstigstes Glas dort Verrenberger Lindelberg Riesling 5,90 € (0,25 l), dazu Stettener Heuchelberg Riesling 6,20 €, Müller-Thurgau und Grüner Veltliner je 6,40 €, Pinot Grigio 7,20 €, Weinschorle weiß 4,70 €. Neu: Jakobsruhe Neu-Ulm – günstigstes Weißweinglas dort Frascati Secco und Pinot Grigio je 6,00 € (0,25 l, 0,5 l: 10,00 €), Weißweinschorle 5,50 € (0,25 l). Bei 3 Mohren in Laupheim fehlt der Weißweinpreis komplett – keine Getränkepreise belegt. Wo kein Weißweinpreis belegt ist, steht unten beim Restaurant „Weißweinpreis fehlt“.</p>
     </div>
   </section>
 
@@ -188,6 +188,8 @@ mark{background:var(--amber-bg);color:inherit;padding:0 2px;border-radius:3px}
 
 <script>
 var fmt=function(n){return n.toFixed(2).replace('.',',')+' €';};
+var fmtNum=function(n){return n.toFixed(2).replace('.',',');};
+var conv25=function(p){return Math.round(p*1.25*100)/100;};
 
 /* ---------- Vergleichsdaten (nur belegte Preise, Stand 8.12.2026) ---------- */
 var compare=[
@@ -365,7 +367,7 @@ var rests=[
   food:[['Wiener Schnitzel vom Kalb',31.80,''],['Maultaschen',17.20,''],['Kässpätzle',17.50,''],['Zwiebelrostbraten',32.80,'']],
   lunch:{title:'Mittagstisch 7.–11.12.2026',items:[['Krautkrapfen',14.50,''],['Königsberger Klopse',15.80,''],['Fischragout',15.80,'']]},
   wine:[['Riesling',7.50,'0,2 l'],['Müller-Thurgau',7.80,'0,2 l'],['Grauburgunder',7.80,'0,2 l'],['Weißburgunder',7.80,'0,2 l'],['Chardonnay',7.80,'0,2 l']],
-  drinks:[['Bier',5.10,'0,5 l'],['Weinflaschen','31–47 €','0,75 l']]},
+  drinks:[['Bier',5.10,'0,5 l'],['Rotwein offen','7,20–8,90 €','0,2 l'],['Rosé offen',7.80,'0,2 l'],['Weinflaschen','31–47 €','0,75 l']]},
  {name:'Zum Schatten',loc:'Ulm',src:'Offiziell',hint:'Mi–So ab 17 Uhr · Mo/Di geschlossen',
   food:[['Schnitzel Wiener Art',16.40,''],['Käsespätzle',9.90,'Als Beilage belegt']],
   lunch:null, wine:null,
@@ -720,14 +722,29 @@ compare.forEach(function(cat){
 var wt=document.getElementById('wineTable');
 wineCompare.forEach(function(w,i){
   var cheap=w.cheap;
-  wt.innerHTML+='<div class="wine-row searchable '+(cheap?'is-cheap':'')+'" data-text="'+(w.w+' '+w.r+' weißwein wein').toLowerCase()+'"><div><div class="wname">'+w.w+' – '+w.r+'</div><div class="wmeta">'+w.size+(w.note?' · '+w.note:'')+'</div></div><div class="wprice">'+fmt(w.p)+(cheap?'<div><span class="badge-cheap">★ Günstigstes 0,25 l</span></div>':'')+'</div></div>';
+  var convMeta='';
+  if(w.size==='0,2 l'){
+    var m=w.note.match(/Spanne ([\d,]+)–([\d,]+)/);
+    if(m){convMeta=' (umgerechnet '+fmtNum(conv25(parseFloat(m[1].replace(',','.'))))+'–'+fmt(conv25(parseFloat(m[2].replace(',','.'))))+' für 0,25 l)';}
+    else{convMeta=' (umgerechnet '+fmt(conv25(w.p))+' für 0,25 l)';}
+  }
+  wt.innerHTML+='<div class="wine-row searchable '+(cheap?'is-cheap':'')+'" data-text="'+(w.w+' '+w.r+' weißwein wein').toLowerCase()+'"><div><div class="wname">'+w.w+' – '+w.r+'</div><div class="wmeta">'+w.size+convMeta+(w.note?' · '+w.note:'')+'</div></div><div class="wprice">'+fmt(w.p)+(cheap?'<div><span class="badge-cheap">★ Günstigstes 0,25 l</span></div>':'')+'</div></div>';
 });
 
 /* ---------- Render Restaurants ---------- */
 function itemHtml(it,extra){
   var name=it[0],p=it[1],d=it[2];
   var price=p===null?'<b style="color:var(--muted);font-weight:600">Preis fehlt</b>':(typeof p==='string'?'<b>'+p+'</b>':'<b>'+fmt(p)+'</b>');
-  return '<div class="item searchable" data-text="'+((extra?extra+' ':'')+name+' '+(d||'')).toLowerCase()+'"><span>'+name+(d?'<span class="detail">'+d+'</span>':'')+'</span>'+price+'</div>';
+  var dispD=d||'';
+  if(dispD.indexOf('0,2 l')>-1 && p!==null){
+    if(typeof p==='number'){dispD+=' (umgerechnet '+fmt(conv25(p))+' für 0,25 l)';}
+    else if(typeof p==='string'){
+      var nums=p.match(/\d+,\d+/g);
+      if(nums&&nums.length>=2){dispD+=' (umgerechnet '+fmtNum(conv25(parseFloat(nums[0].replace(',','.'))))+'–'+fmt(conv25(parseFloat(nums[1].replace(',','.'))))+' für 0,25 l)';}
+      else if(nums&&nums.length===1){dispD+=' (umgerechnet '+fmt(conv25(parseFloat(nums[0].replace(',','.'))))+' für 0,25 l)';}
+    }
+  }
+  return '<div class="item searchable" data-text="'+((extra?extra+' ':'')+name+' '+dispD).toLowerCase()+'"><span>'+name+(dispD?'<span class="detail">'+dispD+'</span>':'')+'</span>'+price+'</div>';
 }
 var rg=document.getElementById('restGrid');
 rests.forEach(function(R){
