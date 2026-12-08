@@ -1,0 +1,744 @@
+<!doctype html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="color-scheme" content="light dark">
+<link rel="icon" href="data:,">
+<title>Speisekarten Ulm – Preise vergleichen</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wght@400;500;600;700;800&family=Newsreader:opsz,wght@6..72,600;6..72,700&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#f4f5f2; --surface:#ffffff; --surface2:#eef1ec; --ink:#18211b; --muted:#5c6b60; --line:#dde3dc;
+  --green:#1d4d33; --green2:#256845; --amber:#b7791f; --amber-bg:#fef3c7; --amber-ink:#713f12;
+  --red:#9a3412; --chip:#e8ede8;
+  --radius:16px;
+}
+@media (prefers-color-scheme: dark){
+  :root{ --bg:#121613; --surface:#1c221e; --surface2:#232a25; --ink:#eef2ee; --muted:#a8b5ab; --line:#2f3a32; --green:#7bc79a; --green2:#7bc79a; --amber-bg:#3a2e0a; --amber-ink:#fde68a; --chip:#2a332c; }
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{margin:0;font-family:Archivo,system-ui,sans-serif;background:var(--bg);color:var(--ink);padding-bottom:max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px));line-height:1.5}
+a{color:var(--green2)}
+h1,h2,h3{font-family:Newsreader,Georgia,serif;line-height:1.05;margin:0}
+.wrap{max-width:1100px;margin:0 auto;padding:0 18px 64px}
+.hero{padding:28px 0 10px}
+.hero h1{font-size:clamp(36px,6vw,58px);letter-spacing:-.02em}
+.hero h1 em{font-style:normal;color:var(--green)}
+.lead{font-size:17px;color:var(--muted);max-width:720px;margin:12px 0 0}
+.meta{display:flex;flex-wrap:wrap;gap:8px;margin-top:16px}
+.pill{display:inline-flex;align-items:center;gap:6px;background:var(--surface);border:1px solid var(--line);border-radius:999px;padding:7px 12px;font-size:13px;font-weight:600}
+.dot{width:8px;height:8px;border-radius:50%;background:var(--green);flex:none}
+.dot.portal{background:#d97706}
+
+/* search */
+.searchbar{position:sticky;top:0;z-index:20;background:color-mix(in srgb,var(--bg) 92%, transparent);backdrop-filter:blur(10px);padding:14px 0 10px;margin-top:18px;border-bottom:1px solid var(--line)}
+.searchbox{display:flex;gap:10px;flex-wrap:wrap}
+.searchbox input{min-width:0}
+@media(max-width:560px){.btn{flex:1}}
+.searchbox input{flex:1;min-height:52px;border-radius:14px;border:1.5px solid var(--line);background:var(--surface);color:var(--ink);padding:0 16px;font-size:17px;font-family:inherit}
+.searchbox input:focus{outline:2px solid var(--green);outline-offset:1px;border-color:transparent}
+.btn{min-height:52px;padding:0 18px;border-radius:14px;border:0;background:var(--green);color:#fff;font-weight:700;font-size:15px;cursor:pointer;font-family:inherit}
+@media(prefers-color-scheme:dark){.btn{color:#0f1a13}}
+.chips{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}
+.chip{min-height:38px;padding:8px 14px;border-radius:999px;border:1px solid var(--line);background:var(--surface);color:var(--ink);font-weight:600;font-size:14px;cursor:pointer;font-family:inherit}
+.chip.active{background:var(--green);color:#fff;border-color:var(--green)}
+@media(prefers-color-scheme:dark){.chip.active{color:#0f1a13}}
+.resultline{font-size:13px;color:var(--muted);margin-top:8px;min-height:18px}
+
+section{margin-top:34px}
+.sec-head{display:flex;align-items:end;justify-content:space-between;gap:16px;flex-wrap:wrap;margin-bottom:14px}
+.sec-head h2{font-size:30px}
+.sec-head p{color:var(--muted);margin:4px 0 0;max-width:640px;font-size:15px}
+.badge-cheap{background:var(--amber-bg);color:var(--amber-ink);font-size:11px;font-weight:800;letter-spacing:.04em;text-transform:uppercase;padding:3px 8px;border-radius:999px;white-space:nowrap}
+.badge-src{font-size:11px;font-weight:700;padding:3px 8px;border-radius:999px;white-space:nowrap}
+.src-off{background:#dcfce7;color:#14532d}
+.src-portal{background:#ffedd5;color:#7c2d12}
+@media(prefers-color-scheme:dark){.src-off{background:#14532d;color:#bbf7d0}.src-portal{background:#431407;color:#fed7aa}}
+
+/* comparison grid */
+.compare-grid{display:grid;grid-template-columns:repeat(2,1fr);gap:14px}
+@media(max-width:760px){.compare-grid{grid-template-columns:1fr}}
+.card{background:var(--surface);border:1px solid var(--line);border-radius:var(--radius);padding:18px}
+.card h3{font-size:22px;margin-bottom:4px}
+.card .sub{font-size:13px;color:var(--muted);margin-bottom:12px}
+.row{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:9px 0;border-top:1px solid var(--line)}
+.row:first-of-type{border-top:0}
+.row .left{min-width:0}
+.row .name{font-weight:600;font-size:15px}
+.row .note{font-size:12.5px;color:var(--muted)}
+.row .price{font-weight:800;font-size:17px;white-space:nowrap;font-variant-numeric:tabular-nums}
+.row.is-cheap{background:var(--amber-bg);margin:0 -10px;padding-left:10px;padding-right:10px;border-radius:10px;border-top-color:transparent}
+.row.is-cheap + .row{border-top-color:transparent}
+.row .tags{display:flex;gap:6px;align-items:center;flex-wrap:wrap;margin-top:3px}
+
+/* wine hero */
+.wine-hero{background:var(--green);color:#fff;border-radius:20px;padding:22px}
+@media(prefers-color-scheme:dark){.wine-hero{background:#1e3a2a}}
+.wine-hero h2{color:#fff}
+.wine-hero p{color:#d7e8dc}
+.wine-table{display:flex;flex-direction:column;margin-top:14px;background:var(--surface);border-radius:14px;overflow:hidden;color:var(--ink)}
+.wine-row{display:grid;grid-template-columns:1fr auto;gap:6px 14px;padding:13px 16px;border-top:1px solid var(--line);align-items:center}
+.wine-row:first-child{border-top:0}
+.wine-row .wname{font-weight:700}
+.wine-row .wmeta{font-size:13px;color:var(--muted)}
+.wine-row .wprice{font-size:19px;font-weight:800;white-space:nowrap}
+.wine-row.is-cheap{background:var(--amber-bg)}
+.wine-note{font-size:13px;margin-top:10px;color:#d7e8dc}
+
+/* restaurants */
+.rest-grid{display:flex;flex-direction:column;gap:14px}
+.rest{background:var(--surface);border:1px solid var(--line);border-radius:var(--radius);overflow:hidden}
+.rest-head{padding:18px 18px 0;display:flex;justify-content:space-between;gap:14px;flex-wrap:wrap}
+.rest-head h3{font-size:24px}
+.rest-loc{color:var(--muted);font-size:14px;margin-top:3px}
+.rest-body{padding:6px 18px 18px;display:grid;grid-template-columns:1fr 1fr;gap:18px}
+@media(max-width:760px){.rest-body{grid-template-columns:1fr}}
+.block h4{font-size:12px;letter-spacing:.08em;text-transform:uppercase;color:var(--muted);margin:12px 0 6px;font-family:Archivo,sans-serif}
+.item{display:flex;justify-content:space-between;gap:12px;padding:6px 0;border-top:1px dashed var(--line);font-size:15px}
+.item:first-of-type{border-top:0}
+.item span:first-child{min-width:0}
+.item .detail{display:block;font-size:12.5px;color:var(--muted);font-weight:400}
+.item b{white-space:nowrap;font-variant-numeric:tabular-nums}
+.missing{color:var(--muted);font-style:italic;font-size:14px;padding:6px 0}
+.small{font-size:13px;color:var(--muted)}
+.small .item{font-size:13.5px;padding:4px 0}
+details{margin-top:4px}
+summary{min-height:40px;display:flex;align-items:center;cursor:pointer;font-weight:700;font-size:14px;color:var(--green2)}
+.empty{display:none;background:var(--surface);border:1px dashed var(--line);border-radius:var(--radius);padding:22px;text-align:center;color:var(--muted)}
+footer{margin-top:40px;font-size:13px;color:var(--muted);border-top:1px solid var(--line);padding-top:16px}
+.hidden{display:none !important}
+mark{background:var(--amber-bg);color:inherit;padding:0 2px;border-radius:3px}
+.quick-examples{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}
+.quick-examples button{min-height:38px;border-radius:999px;border:1px solid var(--line);background:var(--surface2);padding:8px 13px;font-weight:600;cursor:pointer;font-family:inherit;color:var(--ink)}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header class="hero">
+    <h1>Speisekarten <em>Ulm &amp; Umgebung</em></h1>
+    <p class="lead">Alle belegten Preise auf einen Blick – oben der Vergleich der Gerichte, die es fast überall gibt, darunter Weißwein und dann jedes Restaurant mit Speisekarte, Mittagstisch und Getränken. Tippe ein Gericht ein, z.&nbsp;B. „Maultaschen“, und du siehst sofort, wo es am billigsten ist.</p>
+    <div class="meta">
+      <span class="pill"><span class="dot"></span> Stand: 8. Dezember 2026</span>
+      <span class="pill"><span class="dot"></span> Offiziell = von der Karte / Website des Hauses</span>
+      <span class="pill"><span class="dot" style="background:#d97706"></span> Portal = nur über ein Portal belegt, vor Ort prüfen</span>
+      <span class="pill">29 Restaurants erfasst</span>
+    </div>
+    <div class="quick-examples" aria-label="Beispiele">
+      <button data-q="Maultaschen">Was kosten Maultaschen?</button>
+      <button data-q="Schnitzel">Paniertes Schnitzel – wo am billigsten?</button>
+      <button data-q="Riesling">Welchen Riesling gibt es?</button>
+      <button data-q="Käsespätzle">Käsespätzle vergleichen</button>
+      <button data-q="Mittagstisch">Mittagstisch diese Woche</button>
+    </div>
+  </header>
+
+  <div class="searchbar">
+    <div class="searchbox">
+      <input id="search" type="search" placeholder="Gericht, Wein oder Restaurant suchen … z. B. Schnitzel, Maultaschen, Riesling" aria-label="Suche nach Gericht, Wein oder Restaurant" autocomplete="off">
+      <button class="btn" id="clearBtn" type="button">Zurücksetzen</button>
+    </div>
+    <div class="chips" id="chips">
+      <button class="chip active" data-filter="alle">Alle</button>
+      <button class="chip" data-filter="schnitzel">Schnitzel</button>
+      <button class="chip" data-filter="maultaschen">Maultaschen</button>
+      <button class="chip" data-filter="käsespätzle">Käsespätzle</button>
+      <button class="chip" data-filter="rostbraten">Zwiebelrostbraten</button>
+      <button class="chip" data-filter="cordon">Cordon Bleu</button>
+      <button class="chip" data-filter="weißwein">Weißwein</button>
+      <button class="chip" data-filter="mittagstisch">Mittagstisch</button>
+    </div>
+    <div class="resultline" id="resultLine" aria-live="polite"></div>
+  </div>
+
+  <!-- VERGLEICH -->
+  <section id="vergleich" data-section>
+    <div class="sec-head">
+      <div><h2>Preisvergleich: die Klassiker</h2><p>Gerichte, die es fast überall gibt – jeweils vom günstigsten zum teuersten sortiert. Gelb markiert ist der günstigste belegte Preis.</p></div>
+    </div>
+    <div class="compare-grid" id="compareGrid"></div>
+    <p class="small" style="margin-top:10px">Wichtig bei den günstigsten: Rössle Ermingen ist nur über ein Portal belegt und hat dienstags Ruhetag. Blauflesch gilt nur donnerstags ab 17 Uhr, Hirsch Dellmensingen nur als Portal-Mitnahme. Zum Schatten sind die Käsespätzle für 9,90 € als Beilage belegt – danach kommt St. Martin Unterfahlheim mit 13,60 € als zweitgünstigstes Käsespätzle-Hauptgericht. Bei Maultaschen liegt St. Martin mit 12,90 € in der günstigsten Gruppe. Beim Schnitzel in St. Martin ist der Paniert-Aufpreis unklar (16,90 €, paniert evtl. 17,90 €). Achtung: Die Preise vom Hirsch in Grimmelfingen stammen nur aus einem Portal und sind vermutlich veraltet – sie sind in den Vergleichen entsprechend markiert und zählen bewusst nicht als günstigste Preise, die bisherigen günstigsten offiziellen Preise bleiben bestehen. Neu: Kupferdach Nersingen-Straß – Schnitzel vom Schwein 15,50 € (nicht als „Wiener Art“ bezeichnet, kein Beleg für selbst geklopft/dünn), Käsespätzle 15,00 €, Zwiebelrostbraten 27,90 €, Cordon Bleu 18,00 €, keine Maultaschen auf der Karte. Neu: 3 Mohren Laupheim – alle Preise nur Portal (speisekarte.de), Stand März 2024, vermutlich veraltet und laut Bewertung vom 24.10.2026 inzwischen deutlich höher: Sie sind in den Vergleichen als „vermutlich veraltet“ markiert und zählen bewusst nicht als günstigste Preise. Dort belegt (jeweils veraltet): Maultaschen-Hauptgericht 10,20 €, Kässpätzle 9,50 €, Zwiebelrostbraten 18,50 €, Cordon Bleu 13,50 €. Für das Schweineschnitzel gibt es keinen verlässlichen Einzelpreis (Portal 9,50–10,50 € ohne eindeutige Zuordnung) – dort steht „Preis fehlt“, kein Schnitzel Wiener Art belegt. Neu: Lochmühle Ulm (offiziell, PDF © 2026/1) – Schnitzel Wiener Art 19,80 € (kein Beleg für selbst geklopft/dünn), Maultaschen 16,80 €, Käsespätzle 17,80 €, Zwiebelrostbraten 32,80 €, kein Cordon Bleu auf der Karte.</p>
+  </section>
+
+  <!-- WEISSWEIN -->
+  <section id="weisswein" data-section>
+    <div class="wine-hero">
+      <h2 style="font-size:30px">🍇 Weißwein-Vergleich</h2>
+      <p style="margin:6px 0 0;max-width:680px">Im Vordergrund, wie gewünscht: offener Weißwein im Glas – sortiert nach günstigstem Glas. Achte auf die Glasgröße: 0,125 l ist kein 0,25-l-Glas.</p>
+      <div class="wine-table" id="wineTable"></div>
+      <p class="wine-note">Günstigstes 0,25-l-Glas überhaupt: Silberwald Ludwigsfeld – Gutedel und Riesling je 4,90 €. Danach Lindenmeir Riesling 5,20 €. Kupferdach Nersingen-Straß liegt mit 6,50 € (Chardonnay, Pinot Grigio, Grauburgunder, 0,25 l) im Mittelfeld – aber nur aus älterem Bestellsystem (ca. 595 Tage alt, Portal/älter), kein Riesling belegt. Teuerstes Glas: Gerberhaus ab 7,50 € (0,2 l). Neu: Lochmühle Ulm – günstigstes Glas dort Verrenberger Lindelberg Riesling 5,90 € (0,25 l), dazu Stettener Heuchelberg Riesling 6,20 €, Müller-Thurgau und Grüner Veltliner je 6,40 €, Pinot Grigio 7,20 €, Weinschorle weiß 4,70 €. Bei 3 Mohren in Laupheim fehlt der Weißweinpreis komplett – keine Getränkepreise belegt. Wo kein Weißweinpreis belegt ist, steht unten beim Restaurant „Weißweinpreis fehlt“.</p>
+    </div>
+  </section>
+
+  <!-- RESTAURANTS -->
+  <section id="restaurants" data-section>
+    <div class="sec-head">
+      <div><h2>Alle Restaurants im Detail</h2><p>Pro Haus: Speisekarte, Mittagstisch extra, Weißwein ausführlich, Bier nur klein darunter. „Preis fehlt“ heißt: bis 8.12.2026 kein Preis belegt – nichts erfunden.</p></div>
+    </div>
+    <div class="rest-grid" id="restGrid"></div>
+    <div class="empty" id="emptyState">Kein Treffer für diese Suche. Tipp: kürzer suchen, z. B. nur „Schnitzel“ oder „Riesling“ – oder auf „Zurücksetzen“ tippen.</div>
+  </section>
+
+  <footer>
+    <p><strong>So wächst die Liste:</strong> Jede neu gefundene Karte wird vollständig gespeichert – nicht nur die Vergleichsgerichte oben, sondern die ganze Speise- und Getränkekarte je Restaurant, damit man später auch nach anderen Gerichten suchen und die Vergleiche erweitern kann. Jede Karte kommt mit Quelle und Datum dazu. Stand dieser Version: 8. Dezember 2026. Preise können sich ändern – Portal-Preise (orange) bitte vor Ort prüfen. Mittagstisch Lindenmeir gilt 7.–10.12., Gerberhaus 7.–11.12., Haberfelder 7.–13.12.2026 (alle Gerichte 11,50 €). Neu dazu: Silberwald und Henry's in Ludwigsfeld, St. Martin in Unterfahlheim (nicht Unterpfalzheim, ca. 15 km östlich, außerhalb 10 km) und Haberfelder in Ulm – ein Lokal „Haberschlachter“ gibt es in Ulm nicht, Haberschlachter Heuchelberg ist ein Rotwein (Trollinger mit Lemberger). Außerdem neu: Hirsch und Adler in Grimmelfingen (ein „Krimmelfingen“ gibt es nicht) und das Posthorn in Neu-Ulm. Beim Hirsch Grimmelfingen sind alle Preise nur Portal und vermutlich veraltet; beim Posthorn sind die Schnitzel-Preise von Feb. 2024 als veraltet markiert. Neueste Ergänzungen: Sportgaststätte Kupferdach, Sportweg 15, Nersingen-Straß (Sportheim des FC Straß, ca. 2,1 km von St. Martin Unterfahlheim, am Sportplatz in Straß – nicht direkt am Sportplatz Unterfahlheim), mit vollständiger Karte (Pizza, Pasta, indisch, chinesisch, Burger, Fisch u. a.). Öffnungszeiten dort widersprüchlich/unklar, Weißweinpreise aus älterem Bestellsystem (ca. 595 Tage alt). Und: 3 Mohren, Marktplatz 20, 88471 Laupheim (Tel 07392 9679985, ca. 20 km südlich von Ulm, außerhalb 10 km) mit vollständiger Karte – alle Preise nur Portal speisekarte.de, Bearbeitungsstand 13.03.2024, vermutlich veraltet, vor Besuch prüfen, laut Bewertung vom 24.10.2026 inzwischen deutlich höher; sie zählen in den Vergleichen oben nicht als günstigste Preise. Offizielle Website am 8.12.2026 nicht erreichbar, Weißweinpreis fehlt komplett. Nicht verwechseln mit Drei Mohren Garmisch-Partenkirchen und Drei Mohren Mietingen. Neueste Ergänzung: Restaurant Zur Lochmühle, Gerbergasse 6, 89073 Ulm (Fischerviertel, an der Blau, Tel 0731 67305, Mo–So 11–23 Uhr, warme Küche bis 21 Uhr, Dienstag-Mittag möglich) mit vollständiger Karte – offizielles PDF © 2026/1, Stand 8.12.2026, schwäbisch-bayerisch, 100 Plätze innen, 160 außen. Dort kein Cordon Bleu auf der Karte und kein Beleg für selbst geklopft/dünn beim Schnitzel; Mittagstisch nur als täglich wechselnde Tageskarte ohne online Preise – Preis fehlt. Damit sind es jetzt 29 Restaurants.</p>
+  </footer>
+</div>
+
+<script>
+var fmt=function(n){return n.toFixed(2).replace('.',',')+' €';};
+
+/* ---------- Vergleichsdaten (nur belegte Preise, Stand 8.12.2026) ---------- */
+var compare=[
+ {id:'schnitzel',title:'Paniertes Schnitzel',sub:'Schwein, Wiener Art – wenn nicht anders vermerkt',rows:[
+   {r:'Rössle, Ermingen',p:12.00,src:'Portal',note:'Dienstags Ruhetag'},
+   {r:'Hirsch, Grimmelfingen',p:13.00,src:'Portal',stale:true,note:'Mit Pommes und Salat · Portal, vermutlich veraltet – zählt nicht als günstigster Preis, vor Besuch prüfen'},
+   {r:'Hirsch, Erbach-Dellmensingen',p:13.00,src:'Portal',note:'Nur Mitnahme (Portal)'},
+   {r:'Blauflesch, Ulm',p:13.80,src:'Offiziell',note:'Nur donnerstags ab 17 Uhr, Schnitzelkarte'},
+   {r:'Neue Welt',p:14.00,src:'Portal',note:'Spanne 14,00–14,90 €, nur abends'},
+   {r:'Allgäuer Hof',p:15.50,src:'Portal',note:'Portal-Sammeleintrag, auch Pfannkuchenhaus'},
+   {r:'Kupferdach, Nersingen-Straß',p:15.50,src:'Offiziell',note:'Schnitzel vom Schwein – nicht als Wiener Art bezeichnet, kein Beleg für selbst geklopft/dünn · Pute 16,00 €'},
+   {r:'Zum Schatten, Ulm',p:16.40,src:'Offiziell',note:'Wiener Art'},
+   {r:'St. Martin, Unterfahlheim',p:16.90,src:'Offiziell',note:'Auf Wunsch paniert vom Schwein – unklar: Aufpreis paniert statt natur 1,00 €, daher evtl. 17,90 €'},
+   {r:'Stellwerk, Schelklingen',p:17.40,src:'Offiziell',note:'Dienstags nur abends'},
+   {r:'Silberwald, Ludwigsfeld',p:17.90,src:'Offiziell',note:'Wiener Art, Schwein oder Hähnchen · Mo+Di Ruhetag'},
+   {r:'Lindenmeir, Herrlingen',p:18.50,src:'Offiziell',note:'Vom Landschwein, nur Do-Thementag, derzeit ausgesetzt'},
+   {r:'Söflinger Wirtshaus',p:18.50,src:'Offiziell',note:'Wiener Art'},
+   {r:'Seligweiler',p:18.90,src:'Offiziell',note:'Schwein, paniert'},
+   {r:'Gasthof zur Post, Neu-Ulm',p:19.50,src:'Offiziell',note:''},
+   {r:'Klingenstein, Blaustein',p:19.80,src:'Offiziell',note:'Wirtshausschnitzel, Di nur abends'},
+   {r:'Lochmühle, Ulm',p:19.80,src:'Offiziell',note:'Schweineschnitzel Wiener Art mit Pommes · Kein Beleg für selbst geklopft/dünn · Putenschnitzel Wiener Art 20,80 €'},
+   {r:'Drei Kannen, Ulm',p:21.90,src:'Offiziell',note:'Wiener Art'},
+   {r:'Haberfelder, Ulm',p:25.90,src:'Offiziell',note:'Wiener Walzer Pfannenschnitzel vom Schwein · Monaco Franze 23,90 € ist kein klassisches Wiener Art'},
+   {r:'Gerberhaus, Ulm – Kalb',p:31.80,src:'Offiziell',note:'Echtes Wiener Schnitzel vom Kalb, kein Schwein'}
+ ]},
+ {id:'maultaschen',title:'Maultaschen',sub:'Hauptgericht, wenn nicht anders vermerkt · Haberfelder: als Hauptgericht nicht auf der Karte · Kupferdach: keine Maultaschen auf der Karte · 3 Mohren Laupheim nur Portal März 2024/vermutlich veraltet, zählt nicht als günstigster Preis',rows:[
+   {r:'Rössle, Ermingen',p:10.00,src:'Portal',note:'Dienstags Ruhetag'},
+   {r:'3 Mohren, Laupheim',p:10.20,src:'Portal',stale:true,note:'3 Maultaschen mit gemischtem Salat · Portal, Stand März 2024, vermutlich veraltet – zählt nicht als günstigster Preis, vor Besuch prüfen · Dazu als Suppe: 2 Maultaschen in der Brühe 4,30 € (ebenfalls veraltet)'},
+   {r:'Neue Welt',p:12.90,src:'Portal',note:'Nur abends'},
+   {r:'Allgäuer Hof',p:12.90,src:'Portal',note:'Portal-Sammeleintrag, auch Pfannkuchenhaus'},
+   {r:'St. Martin, Unterfahlheim',p:12.90,src:'Offiziell',note:'G\'schmälzt mit Kartoffelsalat – günstigste Gruppe'},
+   {r:'Stellwerk, Schelklingen',p:14.80,src:'Offiziell',note:''},
+   {r:'Adler, Grimmelfingen',p:15.90,src:'Offiziell',note:'Gemüse-Frischkäsemaultaschen, hausgemacht'},
+   {r:'Silberwald, Ludwigsfeld',p:15.90,src:'Offiziell',note:'Geschmelzt · Geröstet 16,90 €'},
+   {r:'Söflinger Wirtshaus',p:15.90,src:'Offiziell',note:''},
+   {r:'Lochmühle, Ulm',p:16.80,src:'Offiziell',note:'Lochmühle Maultaschen mit geschmälzten Zwiebeln und hausgemachtem Kartoffelsalat'},
+   {r:'Gerberhaus, Ulm',p:17.20,src:'Offiziell',note:''},
+   {r:'Klingenstein, Blaustein',p:17.90,src:'Offiziell',note:''},
+   {r:'Drei Kannen, Ulm',p:19.50,src:'Offiziell',note:'Hausgemacht'}
+ ]},
+ {id:'kaesspaetzle',title:'Käsespätzle / Kässpätzle',sub:'Achtung: Zum Schatten ist der Preis als Beilage belegt – St. Martin ist zweitgünstigstes Hauptgericht · Hirsch Grimmelfingen und 3 Mohren Laupheim nur Portal/vermutlich veraltet, zählen nicht als günstigster Preis',rows:[
+   {r:'Hirsch, Grimmelfingen',p:9.00,src:'Portal',stale:true,note:'Portal, vermutlich veraltet – zählt nicht als günstigster Preis, vor Besuch prüfen'},
+   {r:'3 Mohren, Laupheim',p:9.50,src:'Portal',stale:true,note:'Kässpätzle mit gemischtem Salat · Portal, Stand März 2024, vermutlich veraltet – zählt nicht als günstigster Preis, vor Besuch prüfen'},
+   {r:'Zum Schatten, Ulm',p:9.90,src:'Offiziell',note:'Als Beilage belegt'},
+   {r:'Rössle, Ermingen',p:10.00,src:'Portal',note:'Dienstags Ruhetag'},
+   {r:'Allgäuer Hof',p:11.90,src:'Portal',note:'Portal-Sammeleintrag, auch Pfannkuchenhaus'},
+   {r:'St. Martin, Unterfahlheim',p:13.60,src:'Offiziell',note:'Mit Röstzwiebel und grünem Salat – zweitgünstigstes Hauptgericht nach Zum Schatten (Beilage)'},
+   {r:'Stellwerk, Schelklingen',p:13.80,src:'Offiziell',note:''},
+   {r:'Gasthof zur Post, Neu-Ulm',p:14.50,src:'Offiziell',note:''},
+   {r:'Adler, Grimmelfingen',p:14.90,src:'Offiziell',note:'Ulmer Käsespätzle 13,90 €'},
+   {r:'Kupferdach, Nersingen-Straß',p:15.00,src:'Offiziell',note:'Käse Spätzle mit Röstzwiebeln und Beilagensalat'},
+   {r:'Seligweiler',p:15.40,src:'Offiziell',note:''},
+   {r:'Lindenmeir, Herrlingen',p:15.80,src:'Offiziell',note:''},
+   {r:'Silberwald, Ludwigsfeld',p:15.90,src:'Offiziell',note:'Allgäuer Kässpätzle'},
+   {r:'Klingenstein, Blaustein',p:15.90,src:'Offiziell',note:''},
+   {r:'Söflinger Wirtshaus',p:15.90,src:'Offiziell',note:''},
+   {r:'Gerberhaus, Ulm',p:17.50,src:'Offiziell',note:''},
+   {r:'Lochmühle, Ulm',p:17.80,src:'Offiziell',note:'Hausgemachte Käsespätzle mit braunen Zwiebeln und Blattsalat'},
+   {r:'Drei Kannen, Ulm',p:17.90,src:'Offiziell',note:''},
+   {r:'Haberfelder, Ulm',p:17.90,src:'Offiziell',note:'Habi\'s Käsespätzle'}
+ ]},
+ {id:'rostbraten',title:'Zwiebelrostbraten',sub:'Vom Rind, mit Beilage je nach Haus · Hirsch Grimmelfingen und 3 Mohren Laupheim nur Portal/vermutlich veraltet, zählen nicht als günstigster Preis',rows:[
+   {r:'Hirsch, Grimmelfingen',p:18.00,src:'Portal',stale:true,note:'Portal, vermutlich veraltet – zählt nicht als günstigster Preis, vor Besuch prüfen'},
+   {r:'3 Mohren, Laupheim',p:18.50,src:'Portal',stale:true,note:'Mit Spätzle und Salat · Portal, Stand März 2024, vermutlich veraltet – zählt nicht als günstigster Preis, vor Besuch prüfen'},
+   {r:'Rössle, Ermingen',p:19.00,src:'Portal',note:'Dienstags Ruhetag'},
+   {r:'Adler, Grimmelfingen',p:27.50,src:'Offiziell',note:'180 g'},
+   {r:'Kupferdach, Nersingen-Straß',p:27.90,src:'Offiziell',note:'Schwäbischer Zwiebelrostbraten mit Spätzle · Allgäuer Rostbraten mit Käsespätzle 29,90 €'},
+   {r:'St. Martin, Unterfahlheim',p:28.90,src:'Offiziell',note:'200 g'},
+   {r:'Seligweiler',p:29.90,src:'Offiziell',note:'Rostbraten'},
+   {r:'Gasthof zur Post, Neu-Ulm',p:31.00,src:'Offiziell',note:'Rostbraten'},
+   {r:'Gerberhaus, Ulm',p:32.80,src:'Offiziell',note:''},
+   {r:'Lochmühle, Ulm',p:32.80,src:'Offiziell',note:'Zwiebelrostbraten vom Rinderrücken auf Kässpätzle'},
+   {r:'Drei Kannen, Ulm',p:32.90,src:'Offiziell',note:''},
+   {r:'Silberwald, Ludwigsfeld',p:32.90,src:'Offiziell',note:'Vom Entrecôte'},
+   {r:'Klingenstein, Blaustein',p:33.90,src:'Offiziell',note:''},
+   {r:'Haberfelder, Ulm',p:33.90,src:'Offiziell',note:'Jennerwein\'s Zwiebelrostbraten 300 g'},
+   {r:'Lindenmeir, Herrlingen',p:34.80,src:'Offiziell',note:'Teuerster belegter Rostbraten'}
+ ]},
+ {id:'cordon',title:'Cordon Bleu',sub:'Gefülltes Schnitzel · Hirsch Grimmelfingen und 3 Mohren Laupheim nur Portal/vermutlich veraltet, zählen nicht als günstigster Preis · Lochmühle: kein Cordon Bleu auf der Karte (nächstes Gericht: Allgäuer Schnitzel 22,80 €)',rows:[
+   {r:'3 Mohren, Laupheim',p:13.50,src:'Portal',stale:true,note:'Mit Salatplatte · Portal, Stand März 2024, vermutlich veraltet – zählt nicht als günstigster Preis, vor Besuch prüfen'},
+   {r:'Hirsch, Grimmelfingen',p:14.00,src:'Portal',stale:true,note:'Schweine-Cordon Bleu · Portal, vermutlich veraltet – zählt nicht als günstigster Preis, vor Besuch prüfen'},
+   {r:'Hirsch, Erbach-Dellmensingen',p:14.50,src:'Portal',note:'Nur Mitnahme (Portal)'},
+   {r:'Rössle, Ermingen',p:15.00,src:'Portal',note:'Dienstags Ruhetag'},
+   {r:'Kupferdach, Nersingen-Straß',p:18.00,src:'Offiziell',note:'Cordon Bleu'},
+   {r:'St. Martin, Unterfahlheim',p:18.20,src:'Offiziell',note:'Vom Schwein'},
+   {r:'Stellwerk, Schelklingen',p:18.80,src:'Offiziell',note:''},
+   {r:'Silberwald, Ludwigsfeld',p:22.90,src:'Offiziell',note:'Wirtshaus-Cordon-bleu'},
+   {r:'Söflinger Wirtshaus',p:22.90,src:'Offiziell',note:''},
+   {r:'Adler, Grimmelfingen',p:23.90,src:'Offiziell',note:'Vom Schwein'},
+   {r:'Lindenmeir, Herrlingen',p:24.50,src:'Offiziell',note:''},
+   {r:'Haberfelder, Ulm',p:27.90,src:'Offiziell',note:'Alpen-Cordon und Bayerisches Cordon je 27,90 €'}
+ ]},
+ {id:'kalb',title:'Wiener Schnitzel vom Kalb',sub:'Das echte Wiener – deutlich teurer als Schwein',rows:[
+   {r:'Seligweiler',p:26.00,src:'Offiziell',note:'Vom Kalb'},
+   {r:'Adler, Grimmelfingen',p:26.50,src:'Offiziell',note:'Wiener Kalbsschnitzel – dort kein Schweineschnitzel Wiener Art'},
+   {r:'Gerberhaus, Ulm',p:31.80,src:'Offiziell',note:'Auf der Winterkarte, kein Schweineschnitzel'}
+ ]}
+];
+
+/* ---------- Weißwein-Vergleich: günstigstes Glas zuerst ---------- */
+var wineCompare=[
+ {r:'Söflinger Wirtshaus',w:'Verrenberger Riesling',size:'0,125 l',p:3.90,note:'Kleines Glas'},
+ {r:'Söflinger Wirtshaus',w:'Chardonnay',size:'0,125 l',p:4.10,note:'Kleines Glas'},
+ {r:'Söflinger Wirtshaus',w:'Weißburgunder',size:'0,125 l',p:4.20,note:'Kleines Glas'},
+ {r:'Söflinger Wirtshaus',w:'Hirsch Riesling',size:'0,125 l',p:4.20,note:'Kleines Glas'},
+ {r:'Silberwald, Ludwigsfeld',w:'Auggener Schäf Gutedel',size:'0,25 l',p:4.90,note:'Günstigstes Weißweinglas der ganzen Liste',cheap:true},
+ {r:'Silberwald, Ludwigsfeld',w:'Stettener Heuchelberg Riesling',size:'0,25 l',p:4.90,note:'Günstigstes Weißweinglas der ganzen Liste',cheap:true},
+ {r:'Lindenmeir, Herrlingen',w:'Riesling',size:'0,25 l',p:5.20,note:''},
+ {r:'Lindenmeir, Herrlingen',w:'Grillo',size:'0,25 l',p:5.50,note:''},
+ {r:'St. Martin, Unterfahlheim',w:'Vierviertler Michelsberg',size:'0,25 l',p:5.60,note:''},
+ {r:'St. Martin, Unterfahlheim',w:'Weißburgunder',size:'0,25 l',p:5.70,note:''},
+ {r:'St. Martin, Unterfahlheim',w:'Müller-Thurgau',size:'0,25 l',p:5.90,note:''},
+ {r:'Söflinger Wirtshaus',w:'Grüner Veltliner',size:'0,125 l',p:5.50,note:'Kleines Glas'},
+ {r:'Drei Kannen, Ulm',w:'Portugieser Weißherbst',size:'0,25 l',p:5.70,note:'0,5 l: 11,00 €'},
+ {r:'Seligweiler',w:'Weißwein offen (ab)',size:'0,2 l',p:5.70,note:'Spanne 5,70–7,20 € · Stand Nov. 2024'},
+ {r:'Allgäuer Hof (Portal)',w:'Bianco di Custoza',size:'Glasgröße fehlt',p:5.90,note:'Nur Portal'},
+ {r:'Allgäuer Hof (Portal)',w:'Grauburgunder',size:'Glasgröße fehlt',p:5.90,note:'Nur Portal'},
+ {r:'Söflinger Wirtshaus',w:'Verrenberger Riesling',size:'0,25 l',p:5.90,note:''},
+ {r:'Drei Kannen, Ulm',w:'Riesling',size:'0,25 l',p:6.10,note:'0,5 l: 11,60 €'},
+ {r:'Drei Kannen, Ulm',w:'Heuchelberg',size:'0,25 l',p:6.10,note:'0,5 l: 11,60 €'},
+ {r:'Silberwald, Ludwigsfeld',w:'Chardonnay',size:'0,25 l',p:6.10,note:''},
+ {r:'Söflinger Wirtshaus',w:'Weißburgunder',size:'0,25 l',p:6.20,note:''},
+ {r:'St. Martin, Unterfahlheim',w:'Pinot Grigio',size:'0,25 l',p:6.20,note:''},
+ {r:'Kupferdach, Nersingen-Straß',w:'Chardonnay',size:'0,25 l',p:6.50,note:'Älteres Bestellsystem, ca. 595 Tage alt · Portal/älter'},
+ {r:'Kupferdach, Nersingen-Straß',w:'Pinot Grigio',size:'0,25 l',p:6.50,note:'Älteres Bestellsystem, ca. 595 Tage alt · Portal/älter · Kein Riesling belegt'},
+ {r:'Kupferdach, Nersingen-Straß',w:'Grauburgunder',size:'0,25 l',p:6.50,note:'Älteres Bestellsystem, ca. 595 Tage alt · Portal/älter'},
+ {r:'Drei Kannen, Ulm',w:'Grauburgunder',size:'0,25 l',p:6.30,note:'0,5 l: 12,10 €'},
+ {r:'Drei Kannen, Ulm',w:'Scheurebe',size:'0,25 l',p:6.30,note:'0,5 l: 12,10 €'},
+ {r:'Drei Kannen, Ulm',w:'Chardonnay',size:'0,25 l',p:6.30,note:'0,5 l: 12,10 €'},
+ {r:'Söflinger Wirtshaus',w:'Hirsch Riesling',size:'0,25 l',p:6.30,note:''},
+ {r:'Lindenmeir, Herrlingen',w:'Bio Grauburgunder',size:'0,25 l',p:6.80,note:''},
+ {r:'Klingenstein, Blaustein',w:'Riesling',size:'0,25 l',p:6.80,note:''},
+ {r:'Söflinger Wirtshaus',w:'Chardonnay',size:'0,25 l',p:6.90,note:''},
+ {r:'Klingenstein, Blaustein',w:'Chardonnay',size:'0,25 l',p:7.20,note:''},
+ {r:'Klingenstein, Blaustein',w:'Pinot Grigio',size:'0,25 l',p:7.20,note:''},
+ {r:'Gerberhaus, Ulm',w:'Riesling',size:'0,2 l',p:7.50,note:'Teuerstes belegtes Glas'},
+ {r:'Gerberhaus, Ulm',w:'Müller-Thurgau',size:'0,2 l',p:7.80,note:''},
+ {r:'Gerberhaus, Ulm',w:'Grauburgunder',size:'0,2 l',p:7.80,note:''},
+ {r:'Gerberhaus, Ulm',w:'Weißburgunder',size:'0,2 l',p:7.80,note:''},
+ {r:'Gerberhaus, Ulm',w:'Chardonnay',size:'0,2 l',p:7.80,note:''},
+ {r:'Söflinger Wirtshaus',w:'Grüner Veltliner',size:'0,25 l',p:7.90,note:''},
+ {r:'Lochmühle, Ulm',w:'Verrenberger Lindelberg Riesling',size:'0,25 l',p:5.90,note:'Günstigstes Glas bei der Lochmühle · Offiziell, PDF © 2026/1'},
+ {r:'Lochmühle, Ulm',w:'Stettener Heuchelberg Riesling',size:'0,25 l',p:6.20,note:'Offiziell, PDF © 2026/1'},
+ {r:'Lochmühle, Ulm',w:'Hagnauer Sonnenufer Müller-Thurgau',size:'0,25 l',p:6.40,note:'Offiziell, PDF © 2026/1'},
+ {r:'Lochmühle, Ulm',w:'Grüner Veltliner',size:'0,25 l',p:6.40,note:'Offiziell, PDF © 2026/1'},
+ {r:'Lochmühle, Ulm',w:'Pinot Grigio',size:'0,25 l',p:7.20,note:'Offiziell, PDF © 2026/1'}
+];
+wineCompare.sort(function(a,b){return a.p-b.p;});
+
+/* ---------- Restaurants ---------- */
+var rests=[
+ {name:'Gasthof Lindenmeir',loc:'Herrlingen (Blaustein) · West',src:'Offiziell',hint:'Schnitzel-Thementag donnerstags derzeit wegen Krankheitsfall ausgesetzt',
+  food:[['Schnitzel vom Landschwein',18.50,'Nur donnerstags (Thementag), derzeit ausgesetzt'],['Schnitzelteller',23.80,''],['Cordon Bleu',24.50,''],['Zwiebelrostbraten',34.80,''],['Käsespätzle',15.80,'']],
+  lunch:{title:'Mittagstisch 7.–10.12.2026 · je 13,50 €',items:[['Dienstag: Cevapcici',13.50,''],['Mittwoch: Maultaschen mit Rehfleisch',13.50,''],['Donnerstag: Serbisches Reisfleisch',13.50,''],['Freitag: Paniertes Fischfilet',13.50,'']]},
+  wine:[['Riesling',5.20,'0,25 l'],['Grillo',5.50,'0,25 l'],['Bio Grauburgunder',6.80,'0,25 l']],
+  drinks:[['Bier',4.50,'0,5 l'],['Rotwein','5,50–7,50 €','0,25 l']]},
+ {name:'Klingenstein',loc:'Blaustein · West',src:'Offiziell',hint:'Dienstags nur abends geöffnet',
+  food:[['Wirtshausschnitzel',19.80,''],['Maultaschen',17.90,''],['Kässpätzle',15.90,''],['Zwiebelrostbraten',33.90,'']],
+  lunch:null,
+  wine:[['Riesling',6.80,'0,25 l'],['Chardonnay',7.20,'0,25 l'],['Pinot Grigio',7.20,'0,25 l']],
+  drinks:[['Bier',5.10,'0,5 l'],['Wein allgemein (Spanne, inkl. Rot)','5,50–7,90 €','0,25 l']]},
+ {name:'Söflinger Wirtshaus',loc:'Ulm-Söflingen',src:'Offiziell',hint:'',
+  food:[['Schnitzel Wiener Art',18.50,''],['Maultaschen',15.90,''],['Kässpätzle',15.90,''],['Cordon Bleu',22.90,'']],
+  lunch:null,
+  wine:[['Verrenberger Riesling',3.90,'0,125 l · 0,25 l: 5,90 €'],['Weißburgunder',4.20,'0,125 l · 0,25 l: 6,20 €'],['Hirsch Riesling',4.20,'0,125 l · 0,25 l: 6,30 €'],['Chardonnay',4.10,'0,125 l · 0,25 l: 6,90 €'],['Grüner Veltliner',5.50,'0,125 l · 0,25 l: 7,90 €']],
+  drinks:[['Bier',5.20,'0,5 l']]},
+ {name:'Drei Kannen',loc:'Ulm, Hafenbad 31/1 · Historisches Brauhaus',src:'Offiziell',hint:'Mittagsbuffet Di–Fr',
+  food:[['Schnitzel Wiener Art',21.90,''],['Maultaschen, hausgemacht',19.50,''],['Kässpätzle',17.90,''],['Zwiebelrostbraten',32.90,'']],
+  lunch:{title:'Mittagstisch',items:[['Mittagsbuffet Di–Fr',12.90,'']]},
+  wine:[['Portugieser Weißherbst',5.70,'0,25 l · 0,5 l: 11,00 €'],['Riesling',6.10,'0,25 l · 0,5 l: 11,60 €'],['Heuchelberg',6.10,'0,25 l · 0,5 l: 11,60 €'],['Grauburgunder',6.30,'0,25 l · 0,5 l: 12,10 €'],['Scheurebe',6.30,'0,25 l · 0,5 l: 12,10 €'],['Chardonnay',6.30,'0,25 l · 0,5 l: 12,10 €']],
+  drinks:[['Bier',5.00,'0,5 l']]},
+ {name:'Gerberhaus',loc:'Ulm',src:'Offiziell',hint:'Winterkarte: kein Schweineschnitzel, nur Kalb',
+  food:[['Wiener Schnitzel vom Kalb',31.80,''],['Maultaschen',17.20,''],['Kässpätzle',17.50,''],['Zwiebelrostbraten',32.80,'']],
+  lunch:{title:'Mittagstisch 7.–11.12.2026',items:[['Krautkrapfen',14.50,''],['Königsberger Klopse',15.80,''],['Fischragout',15.80,'']]},
+  wine:[['Riesling',7.50,'0,2 l'],['Müller-Thurgau',7.80,'0,2 l'],['Grauburgunder',7.80,'0,2 l'],['Weißburgunder',7.80,'0,2 l'],['Chardonnay',7.80,'0,2 l']],
+  drinks:[['Bier',5.10,'0,5 l'],['Weinflaschen','31–47 €','0,75 l']]},
+ {name:'Zum Schatten',loc:'Ulm',src:'Offiziell',hint:'Mi–So ab 17 Uhr · Mo/Di geschlossen',
+  food:[['Schnitzel Wiener Art',16.40,''],['Käsespätzle',9.90,'Als Beilage belegt']],
+  lunch:null, wine:null,
+  drinks:[['Getränke allgemein',null,'Keine Getränkepreise offiziell belegt – Preis fehlt']]},
+ {name:'Rössle',loc:'Ermingen · West',src:'Portal',hint:'Nur über Portal belegt · Dienstags Ruhetag',
+  food:[['Paniertes Schweineschnitzel',12.00,'Günstigstes Schnitzel (Portal)'],['Maultaschen',10.00,'Günstigste Maultaschen (Portal)'],['Käsespätzle',10.00,''],['Cordon Bleu',15.00,''],['Zwiebelrostbraten',19.00,'Günstigster Rostbraten (Portal)']],
+  lunch:null, wine:null, drinks:null},
+ {name:'Stellwerk',loc:'Schelklingen · West (ca. 20 km)',src:'Offiziell',hint:'Dienstags nur abends · Schnitzel wird frisch geklopft, Panade hausgemacht',
+  food:[['Paniertes Schweineschnitzel',17.40,''],['Maultaschen',14.80,''],['Käsespätzle',13.80,''],['Cordon Bleu',18.80,'']],
+  lunch:null, wine:null, drinks:null},
+ {name:'Blauflesch',loc:'Ulm',src:'Offiziell',hint:'Schnitzelkarte nur donnerstags ab 17 Uhr · Dienstags mittags 11–14 Uhr geöffnet',
+  food:[['Schnitzel Wiener Art',13.80,'Nur Do ab 17 Uhr'],['Alle 11 Schnitzel-Varianten',13.80,'Einheitspreis, nur Do ab 17 Uhr']],
+  lunch:null, wine:null, drinks:null},
+ {name:'Neue Welt',loc:'Ulm / Söflingen',src:'Portal',hint:'Nur über Portal belegt · Nur abends',
+  food:[['Schnitzel',14.00,'Spanne 14,00–14,90 € (Portal)'],['Maultaschen',12.90,'Portal']],
+  lunch:null, wine:null, drinks:null},
+ {name:'Allgäuer Hof',loc:'Ulm',src:'Portal',hint:'Nur über Portal belegt – Portal-Sammeleintrag, siehe auch Pfannkuchenhaus',
+  food:[['Schnitzel',15.50,'Portal'],['Maultaschen',12.90,'Portal'],['Käsespätzle',11.90,'Portal']],
+  lunch:null,
+  wine:[['Bianco di Custoza',5.90,'Glasgröße nicht belegt · Portal'],['Grauburgunder',5.90,'Glasgröße nicht belegt · Portal']],
+  drinks:null},
+ {name:'Erstes Ulmer Pfannkuchenhaus',loc:'Ulm',src:'Portal',hint:'Im Portal-Sammeleintrag mit dem Allgäuer Hof zusammengefasst – Einzelzuordnung der Preise nicht belegt',
+  food:[['Schnitzel',null,'Einzelpreis nicht belegt – Portal-Sammeleintrag Allgäuer Hof: 15,50 €'],['Maultaschen',null,'Einzelpreis nicht belegt – Portal-Sammeleintrag: 12,90 €'],['Käsespätzle',null,'Einzelpreis nicht belegt – Portal-Sammeleintrag: 11,90 €']],
+  lunch:null, wine:null, drinks:null},
+ {name:'Hirsch',loc:'Erbach-Dellmensingen · Süd',src:'Portal',hint:'Nur Portal-Mitnahme · Dienstags mittags möglich',
+  food:[['Schnitzel',13.00,'Nur Mitnahme (Portal)'],['Cordon Bleu',14.50,'Nur Mitnahme (Portal)']],
+  lunch:null, wine:null, drinks:null},
+ {name:'Seligweiler',loc:'Ulm-Ost · Autobahnrast / Hotel',src:'Offiziell',hint:'Getränkepreise Stand November 2024',
+  food:[['Paniertes Schweineschnitzel',18.90,''],['Wiener Schnitzel vom Kalb',26.00,''],['Käsespätzle',15.40,''],['Rostbraten',29.90,'']],
+  lunch:null,
+  wine:[['Weißwein offen','5,70–7,20 €','0,2 l · 0,5 l: 13,00 € · Stand Nov. 2024'],['Sauvignon Blanc (Flasche)',25.00,'0,75 l'],['Riesling Varidor (Flasche)',26.00,'0,75 l'],['Grüner Veltliner (Flasche)',27.00,'0,75 l'],['Pinot Grigio (Flasche)',27.00,'0,75 l'],['Lugana (Flasche)',29.00,'0,75 l']],
+  drinks:[['Bier',4.90,'0,5 l · Stand Nov. 2024']]},
+ {name:'Gasthof zur Post',loc:'Neu-Ulm · Ost',src:'Offiziell',hint:'',
+  food:[['Paniertes Schnitzel',19.50,''],['Kässpätzle',14.50,''],['Rostbraten',31.00,'']],
+  lunch:null, wine:null, drinks:null},
+ {name:'Gut Holz',loc:'Neu-Ulm · Ost',src:'Offiziell',hint:'Nur Flädlesuppe belegt',
+  food:[['Flädlesuppe',5.90,'Einzig belegter Preis'],['Schnitzel',null,'Kein Preis belegt']],
+  lunch:null, wine:null, drinks:null},
+ {name:'Goldene Traube',loc:'Witzighausen (Senden) · Süd',src:'Offiziell',hint:'Dienstags nur abends · Keine Preise online belegbar',
+  food:[['Alle Gerichte',null,'Keine Preise online belegbar']],
+  lunch:null, wine:null, drinks:null},
+ {name:'Insel vom Stein',loc:'Neu-Ulm · Ost',src:'Offiziell',hint:'Kein Schnitzelpreis belegt',
+  food:[['Schnitzel',null,'Kein Schnitzelpreis belegt']],
+  lunch:null, wine:null, drinks:null},
+ {name:'Finninger Zum Kreuz',loc:'Finningen (Neu-Ulm) · Ost',src:'Offiziell',hint:'Di/Mi Ruhetag · Keine glaubwürdigen Preise gefunden',
+  food:[['Alle Gerichte',null,'Keine glaubwürdigen Preise']],
+  lunch:null, wine:null, drinks:null},
+ {name:'Wirtshaus Silberwald',loc:'Illerholzweg 30, 89231 Neu-Ulm-Ludwigsfeld · Tel 0731 81776 · Mo+Di Ruhetag, Mi–Sa 11–23 Uhr, So 11–23 Uhr',src:'Offiziell',hint:'Offizielle Winterkarte · Günstigster Weißwein der ganzen Liste',
+  food:[['Schnitzel Wiener Art (Schwein oder Hähnchen)',17.90,''],['Wirtshaus-Schnitzel',18.90,''],['Maultaschen, geschmelzt',15.90,''],['Maultaschen, geröstet',16.90,''],['Allgäuer Kässpätzle',15.90,''],['Zwiebelrostbraten vom Entrecôte',32.90,''],['Wirtshaus-Cordon-bleu',22.90,'']],
+  lunch:{title:'Mittagsschmankerl der Woche · nur bis 14 Uhr',items:[['Mittagsschmankerl der Woche',null,'Existiert, aktuelle Preise nicht belegt – Preis fehlt']]},
+  wine:[['Auggener Schäf Gutedel',4.90,'0,25 l · Günstigstes Glas der Liste'],['Stettener Heuchelberg Riesling',4.90,'0,25 l · Günstigstes Glas der Liste'],['Chardonnay',6.10,'0,25 l']],
+  drinks:null},
+ {name:"Henry's – Sportgaststätte Henry Huber",loc:'Schwalbenweg 1, 89231 Neu-Ulm-Ludwigsfeld · Tel 0731 82911 · Täglich 10–22 Uhr',src:'Portal',hint:'Nur ein Preis über Portal belegt (28.9.2026) · Bewertung 1.12.2025: panierte Schnitzel seien vermutlich fertig paniert gekauft gewesen – kein Beleg für hausgemacht',
+  food:[['Schwäbischer Alb Teller',21.00,'Einzig belegter Preis · Portal, 28.9.2026'],['Schnitzel',null,'Preis fehlt'],['Maultaschen',null,'Preis fehlt'],['Käsespätzle',null,'Preis fehlt'],['Zwiebelrostbraten',null,'Preis fehlt'],['Cordon Bleu',null,'Preis fehlt']],
+  lunch:null, wine:null, drinks:null},
+ {name:'Gasthaus St. Martin',loc:'Augsburger Str. 22, 89278 Nersingen-Unterfahlheim · Tel 07308 2837 · Mo–Do 10–23 Uhr, Fr Ruhetag, Sa/So 10–22 Uhr · Ca. 15 km östlich von Ulm, außerhalb 10 km – Ort heißt Unterfahlheim, nicht Unterpfalzheim',src:'Offiziell',hint:'',
+  food:[['Schnitzel vom Schwein, auf Wunsch paniert',16.90,'Unklar: Aufpreis paniert statt natur 1,00 €, daher evtl. 17,90 €'],['Maultaschen g\'schmälzt mit Kartoffelsalat',12.90,''],['Käsespätzle mit Röstzwiebel und grünem Salat',13.60,''],['Zwiebelrostbraten 200 g',28.90,''],['Cordon-bleu vom Schwein',18.20,'']],
+  lunch:{title:'Mittagstisch / Tageskarte wechselt täglich',items:[['Tageskarte',null,'Wechselt täglich, Preis nicht belegt – Preis fehlt']]},
+  wine:[['Vierviertler Michelsberg',5.60,'0,25 l'],['Weißburgunder',5.70,'0,25 l'],['Müller-Thurgau',5.90,'0,25 l'],['Pinot Grigio',6.20,'0,25 l']],
+  drinks:null},
+ {name:'Haberfelder – Ulmer Wirtshaus',loc:'Neue Str. 56, 89073 Ulm · Tel 0731 37999346 · Mo–So ab 11 Uhr',src:'Offiziell',hint:'Speisekarte 10/2026 · Hinweis: Ein Lokal „Haberschlachter“ in Ulm gibt es nicht – Haberschlachter Heuchelberg ist ein Rotwein (Trollinger mit Lemberger). Haberfelder als vermutlich gemeintes Lokal aufgenommen · Maultaschen als Hauptgericht nicht auf der Karte',
+  food:[['Wiener Walzer Pfannenschnitzel vom Schwein',25.90,''],['Monaco Franze\'s Schnitzel',23.90,'Kein klassisches Schnitzel Wiener Art'],['Habi\'s Käsespätzle',17.90,''],['Jennerwein\'s Zwiebelrostbraten 300 g',33.90,''],['Alpen-Cordon',27.90,''],['Bayerisches Cordon',27.90,''],['Maultaschen (Hauptgericht)',null,'Nicht auf der Karte – Preis fehlt']],
+  lunch:{title:'Mittagstisch Woche 7.–13.12.2026 · alle Gerichte 11,50 €',items:[['Alle Mittagsgerichte der Woche',11.50,''],['Dienstag: Schnitzel in Brezelpanade mit Kartoffelsalat',11.50,'']]},
+  wine:null,
+  drinks:[['Getränke / Weißwein',null,'Keine offizielle Getränkekarte online – Weißweinpreis fehlt']]},
+ {name:'Hotel-Gasthof Hirsch',loc:'Schultheißenstraße 9, 89081 Ulm-Grimmelfingen · Tel 0731 937930 · Dienstag Ruhetag, Mi/Do/Sa/So mittags geöffnet, Mo/Fr nur abends',src:'Portal',hint:'Offizielle Karte hat keine Preise – alle Preise nur Portal (speisekarte.menu), vermutlich veraltet, vor Besuch prüfen · Nicht mit dem Hirsch in Erbach-Dellmensingen verwechseln',
+  food:[['Paniertes Schnitzel mit Pommes und Salat',13.00,'Portal, vermutlich veraltet – vor Besuch prüfen'],['Schweine-Cordon Bleu',14.00,'Portal, vermutlich veraltet'],['Zwiebelrostbraten',18.00,'Portal, vermutlich veraltet'],['Käsespätzle',9.00,'Portal, vermutlich veraltet'],['Maultaschen',null,'Nur Name auf offizieller Karte – Preis fehlt']],
+  lunch:null, wine:null, drinks:null},
+ {name:'Hotel Gasthof Adler',loc:'Kirchstraße 12, 89081 Ulm-Grimmelfingen · Tel 0731 938080 · Mo–Fr nur 17:30–22:00 Uhr, Samstag Ruhetag, Sonntag 12–14 und 17:30–22 Uhr · Betriebsurlaub 23.12.2026–10.1.2027',src:'Offiziell',hint:'Offizielles PDF · Kein klassisches paniertes Schweineschnitzel Wiener Art, nur Kalb · Hinweis: „Krimmelfingen“ gibt es nicht, gemeint ist Grimmelfingen',
+  food:[['Wiener Kalbsschnitzel',26.50,''],['Paniertes Schweineschnitzel Wiener Art',null,'Nicht auf der Karte – Preis fehlt'],['Gemüse-Frischkäsemaultaschen, hausgemacht',15.90,''],['Käsespätzle',14.90,''],['Ulmer Käsespätzle',13.90,''],['Zwiebelrostbraten 180 g',27.50,''],['Cordon Bleu vom Schwein',23.90,'']],
+  lunch:null,
+  wine:[['Weißwein pur',null,'Preis fehlt – nur Weißweinschorle in der Karte'],['Weißweinschorle',5.20,'0,2 l']],
+  drinks:null},
+ {name:'Hotel Restaurant Posthorn',loc:'Hermann-Köhl-Straße 18, 89231 Neu-Ulm · Tel 0731 76711 · Mo/Di/Do/Fr/Sa ab 17 Uhr, Mittwoch Ruhetag, Sonntag 10:30–14 und 17–22 Uhr · Dienstags kein Mittagessen',src:'Offiziell',hint:'Aktuelle Preise Stand Nov. 2026 (Kompass, aus offizieller Website) · Bewertung von 2019 berichtet, man hört aus der Küche das Klopfen der Schnitzel',
+  food:[['Hähnchenbrust',19.90,'Stand Nov. 2026'],['Lachsfilet',22.90,'Stand Nov. 2026'],['Thunfischsteak',21.90,'Stand Nov. 2026'],['Entenbrust',24.90,'Stand Nov. 2026'],['Steak vom Rind','29,90–44,90 €','Stand Nov. 2026'],['Tofu-Pad Thai',16.90,'Stand Nov. 2026'],['Gemüse-Curry',16.90,'Stand Nov. 2026'],['Spinat-Ricotta-Ravioli',17.90,'Stand Nov. 2026'],['Cordon-Bleu',14.80,'Älterer Preis Feb. 2024 – veraltet'],['Jäger-/Rahm-/Paprikaschnitzel',13.90,'Älterer Preis Feb. 2024 – veraltet'],['Wienerschnitzel vom Kalb',18.90,'Älterer Preis Feb. 2024 – veraltet'],['Paniertes Schweineschnitzel Wiener Art',null,'Preis fehlt'],['Maultaschen',null,'Preis fehlt'],['Käsespätzle',null,'Preis fehlt'],['Zwiebelrostbraten',null,'Preis fehlt']],
+  lunch:null, wine:null, drinks:null},
+ {name:'Sportgaststätte Kupferdach',loc:'Sportweg 15, 89278 Nersingen (Ortsteil Straß, Sportheim des FC Straß) · Tel 07308 42169 · Ca. 2,1 km vom Landgasthof St. Martin in Unterfahlheim · Am Sportplatz in Straß, nicht direkt am Sportplatz Unterfahlheim · Öffnungszeiten unklar/widersprüchlich: neueres Bestellsystem Mo–Sa 11–14 und 17–22:45 Uhr, So 11–22:45 Uhr, kein Ruhetag; ältere Angabe Mo Ruhetag – dienstags mittags 11–14 Uhr nach neueren Quellen möglich, vor Besuch anrufen',src:'Offiziell',hint:'Volle Karte gespeichert (Stand 8.12.2026, offizielle Bestellseite) – Küche: Pizza, Pasta, indisch und chinesisch, kein klassisches schwäbisches Wirtshaus · Keine Maultaschen auf der Karte · Schnitzel heißt nicht „Wiener Art“, kein Beleg für selbst geklopft/dünn · Weißwein nur aus älterem Bestellsystem (ca. 595 Tage alt, Portal/älter)',
+  food:[
+   ['Schnitzel vom Schwein',15.50,'Nicht als Wiener Art bezeichnet · Kein Beleg für selbst geklopft/dünn'],
+   ['Schnitzel von der Pute',16.00,''],
+   ['Cordon Bleu',18.00,''],
+   ['Käse Spätzle mit Röstzwiebeln und Beilagensalat',15.00,'Käsespätzle'],
+   ['Schwäbischer Zwiebelrostbraten mit Spätzle',27.90,''],
+   ['Allgäuer Rostbraten mit Käsespätzle',29.90,''],
+   ['Rumpsteak 300 g',34.90,''],
+   ['Grillteller',25.90,''],
+   ['Schweinerückensteak',18.90,''],
+   ['Maultaschen',null,'Nicht auf der Karte – Preis fehlt'],
+   ['Salat: Gemischter Salat klein',6.00,'Salate'],
+   ['Salat: Thunfischsalat',10.00,'Salate'],
+   ['Salat: Caprese',10.00,'Salate'],
+   ['Salat mit paniertem Mozzarella',12.00,'Salate'],
+   ['Salat: Putensalat',12.00,'Salate'],
+   ['Salat: Bauernsalat',12.00,'Salate'],
+   ['Salat: Lachssalat',16.00,'Salate'],
+   ['Pizza Margherita',10.00,'Pizza'],
+   ['Pizza Prosciutto',12.00,'Pizza'],
+   ['Pizza Salami',12.00,'Pizza'],
+   ['Pizza Funghi',12.00,'Pizza'],
+   ['Pizza Tonno',12.00,'Pizza'],
+   ['Pizza Sardellen',12.00,'Pizza'],
+   ['Pizza Sucuk',12.00,'Pizza'],
+   ['Pizza Speciale',12.50,'Pizza'],
+   ['Pizza Fantasia',12.50,'Pizza'],
+   ['Pizza Roma',12.50,'Pizza'],
+   ['Pizza Anna Maria',12.50,'Pizza'],
+   ['Pizza Hawaii',12.50,'Pizza'],
+   ['Pizza Marinara',12.50,'Pizza'],
+   ['Pizza Chef',12.50,'Pizza'],
+   ['Pizza Paradiso',12.50,'Pizza'],
+   ['Pizza Vegetaria',12.50,'Pizza'],
+   ['Pizza Quattro Formaggi',13.00,'Pizza'],
+   ['Pizza Rustica',13.00,'Pizza'],
+   ['Pizza Diavolo',13.00,'Pizza'],
+   ['Pizza Gamberetti',13.00,'Pizza'],
+   ['Pizza Frutti di Mare',14.00,'Pizza'],
+   ['Pizza Diavolo con Gorgonzola',14.00,'Pizza'],
+   ['Pizza Calzone',14.00,'Pizza'],
+   ['Pizza Parma',15.00,'Pizza'],
+   ['Pizzabrot',5.50,'Pizza'],
+   ['Pasta: Spaghetti aglio e olio',11.00,'Pasta'],
+   ['Pasta: Penne Panna',12.00,'Pasta'],
+   ['Pasta: Spaghetti Napoli',12.00,'Pasta'],
+   ['Pasta: Quattro Formaggi',13.00,'Pasta'],
+   ['Pasta: Penne Bolognese',13.00,'Pasta'],
+   ['Pasta: Spaghetti Carbonara',13.00,'Pasta'],
+   ['Pasta: Penne Arrabbiata',14.00,'Pasta'],
+   ['Pasta: Penne Forno',15.00,'Pasta'],
+   ['Pasta: Lasagne al Forno',15.00,'Pasta'],
+   ['Pasta: Spaghetti Mare',17.00,'Pasta'],
+   ['Pasta: Pasta Lachs',18.00,'Pasta'],
+   ['Pasta: Spaghetti Scampi',18.00,'Pasta'],
+   ['Pasta: Tagliatelle Salmone',18.00,'Pasta'],
+   ['Indisch: Garlic Naan',4.50,'Indisch'],
+   ['Indisch: Vegetarische Currys',13.00,'Indisch · je Gericht'],
+   ['Indisch: Chicken Currys',15.00,'Indisch · je Gericht'],
+   ['Indisch: Butter Chicken',15.00,'Indisch · Chicken Curry'],
+   ['Indisch: Chicken Tikka Masala',15.00,'Indisch · Chicken Curry'],
+   ['Indisch: Chicken Korma',15.00,'Indisch · Chicken Curry'],
+   ['Indisch: Chicken Vindaloo',16.00,'Indisch'],
+   ['Chinesisch: Mini-Frühlingsrollen',5.00,'Chinesisch'],
+   ['Chinesisch: Pekingsuppe',5.50,'Chinesisch'],
+   ['Chinesisch: Gebratene Nudeln mit Ei',12.00,'Chinesisch · auch gebratener Reis mit Ei 12,00 €'],
+   ['Chinesisch: Gebratener Reis mit Ei',12.00,'Chinesisch'],
+   ['Chinesisch: Hühnerfleisch Hongkong',13.50,'Chinesisch'],
+   ['Chinesisch: Thai Curry',13.50,'Chinesisch'],
+   ['Chinesisch: Chop Suey',13.50,'Chinesisch'],
+   ['Chinesisch: Paniertes Hühnchen',14.00,'Chinesisch'],
+   ['Chinesisch: Knusprige Ente',18.00,'Chinesisch'],
+   ['Chinesisch: Garnelen',18.00,'Chinesisch'],
+   ['Chinesisch: Knusprige Babu-Ente',19.50,'Chinesisch'],
+   ['Burger: Vegetable Burger',12.00,'Burger'],
+   ['Burger: Hamburger',13.00,'Burger'],
+   ['Burger: Crunchy Chicken Burger',13.00,'Burger'],
+   ['Burger: Cheeseburger',13.50,'Burger'],
+   ['Burger: Smash Burger',18.00,'Burger'],
+   ['Fisch: Lachsfilet',21.90,'Fisch'],
+   ['Fisch: Zanderfilet',22.90,'Fisch'],
+   ['Fisch: Frittura Mista',30.00,'Fisch'],
+   ['Beilage: Pommes',5.00,'Beilagen'],
+   ['Beilage: Nuggets',10.00,'Beilagen'],
+   ['Beilage: Mozzarella Sticks',10.00,'Beilagen'],
+   ['Kinder: Spaghetti',5.50,'Kindergerichte'],
+   ['Kinder: Spätzle',5.50,'Kindergerichte'],
+   ['Desserts',null,'Preis fehlt']
+  ],
+  lunch:null,
+  wine:[['Chardonnay',6.50,'0,25 l · Älteres Bestellsystem, ca. 595 Tage alt – Portal/älter'],['Pinot Grigio',6.50,'0,25 l · Älteres Bestellsystem, ca. 595 Tage alt – Portal/älter'],['Grauburgunder',6.50,'0,25 l · Älteres Bestellsystem, ca. 595 Tage alt – Portal/älter'],['Weinschorle weiß',3.00,'0,25 l · 0,5 l: 6,00 € · Älteres Bestellsystem – Portal/älter'],['Riesling',null,'Nicht auf der Karte – Preis fehlt · Keine Flaschenpreise belegt']],
+  drinks:[['Getränke allgemein',null,'Keine weiteren Getränkepreise belegt – Preis fehlt']]},
+ {name:'3 Mohren',loc:'Drei Mohren · Marktplatz 20, 88471 Laupheim · Tel 07392 9679985 · Ca. 20 km südlich von Ulm, außerhalb 10 km · Öffnungszeiten (Portal): Mo–Fr 10–14 und 17–23 Uhr, Samstag Ruhetag, So 10–14 und 17–22/23 Uhr · Dienstags mittags geöffnet · Küche 11:30–13:30 und 17–21:30 Uhr',src:'Portal',hint:'Alle Preise Portal speisekarte.de, Bearbeitungsstand 13.03.2024, vermutlich veraltet, vor Besuch prüfen – laut Bewertung vom 24.10.2026 inzwischen deutlich höher · Offizielle Website am 8.12.2026 nicht erreichbar · Bewertung vom 10.10.2026 bemängelt Fertigsoße und kaltes Essen (Einzelbewertung) – spricht gegen das Hausgemacht-Kriterium · Nicht verwechseln mit Drei Mohren in Garmisch-Partenkirchen (Ludwigstraße 65) und Drei Mohren in Mietingen (Robert-Bosch-Straße 12) – andere Lokale',
+  food:[
+   ['Tagessuppe',3.50,'Suppen · Portal, Stand März 2024, vermutlich veraltet, vor Besuch prüfen'],
+   ['2 Maultaschen in der Brühe',4.30,'Suppen · Portal, Stand März 2024, vermutlich veraltet, vor Besuch prüfen'],
+   ['Flädlessuppe',3.50,'Suppen · Portal, Stand März 2024, vermutlich veraltet, vor Besuch prüfen'],
+   ['Salatplatte mit Schafskäse',9.20,'Salate · Portal, Stand März 2024, vermutlich veraltet, vor Besuch prüfen'],
+   ['Salatplatte mit Putenstreifen',9.30,'Salate · Portal, Stand März 2024, vermutlich veraltet, vor Besuch prüfen'],
+   ['Schwabensalat mit gebratenen Maultaschen',9.20,'Salate · Portal, Stand März 2024, vermutlich veraltet, vor Besuch prüfen'],
+   ['Kleiner gemischter Salat',3.70,'Salate · Portal, Stand März 2024, vermutlich veraltet, vor Besuch prüfen'],
+   ['Salatplatte Nizza',9.20,'Salate · Portal, Stand März 2024, vermutlich veraltet, vor Besuch prüfen'],
+   ['Rumpsteak',20.50,'Rind · Portal, Stand März 2024, vermutlich veraltet, vor Besuch prüfen'],
+   ['Zwiebelrostbraten mit Spätzle und Salat',18.50,'Rind · Portal, Stand März 2024, vermutlich veraltet, vor Besuch prüfen'],
+   ['Tafelspitz',14.80,'Rind · Portal, Stand März 2024, vermutlich veraltet, vor Besuch prüfen'],
+   ['Schweinelendchen',16.80,'Schwein · Portal, Stand März 2024, vermutlich veraltet, vor Besuch prüfen'],
+   ['Cordon Bleu mit Salatplatte',13.50,'Schwein · Portal, Stand März 2024, vermutlich veraltet, vor Besuch prüfen'],
+   ['Schweineschnitzel mit Pommes und Salat',null,'Preis fehlt (nicht eindeutig zuordenbar) – Portal nennt 9,50–10,50 € für Schnitzelvarianten ohne eindeutige Zuordnung · Kein klassisches Schnitzel Wiener Art belegt, kein Beleg für selbst geklopft'],
+   ['Putensteak',11.50,'Pute · Portal, Stand März 2024, vermutlich veraltet, vor Besuch prüfen'],
+   ['Putengeschnetzeltes mit Reis und Salat',10.50,'Pute · Portal, Stand März 2024, vermutlich veraltet, vor Besuch prüfen'],
+   ['Zanderfilet',17.80,'Fisch · Portal, Stand März 2024, vermutlich veraltet, vor Besuch prüfen'],
+   ['Scholle mit Kartoffelsalat',9.50,'Fisch · Portal, Stand März 2024, vermutlich veraltet, vor Besuch prüfen'],
+   ['Gemüseplatte mit gebratenen Champignons',10.50,'Vegetarisch · Portal, Stand März 2024, vermutlich veraltet, vor Besuch prüfen'],
+   ['Kässpätzle mit gemischtem Salat',9.50,'Vegetarisch · Käsespätzle · Portal, Stand März 2024, vermutlich veraltet, vor Besuch prüfen'],
+   ['Mohrenteller',21.50,'Spezialitäten des Hauses · Portal, Stand März 2024, vermutlich veraltet, vor Besuch prüfen'],
+   ['Grüne Krapfen',10.20,'Spezialitäten · Portal, Stand März 2024, vermutlich veraltet, vor Besuch prüfen'],
+   ['Bratwürste',8.80,'Spezialitäten · Portal, Stand März 2024, vermutlich veraltet, vor Besuch prüfen'],
+   ['Schwabentöpfle',17.80,'Spezialitäten · Portal, Stand März 2024, vermutlich veraltet, vor Besuch prüfen'],
+   ['3 Maultaschen mit gemischtem Salat',10.20,'Spezialitäten · Maultaschen Hauptgericht · Portal, Stand März 2024, vermutlich veraltet, vor Besuch prüfen'],
+   ['Saure Leber',11.20,'Spezialitäten · Portal, Stand März 2024, vermutlich veraltet, vor Besuch prüfen'],
+   ['Saure Kutteln mit Brot',6.50,'Spezialitäten · Portal, Stand März 2024, vermutlich veraltet, vor Besuch prüfen'],
+   ['Saure Kutteln mit Bratkartoffel',8.50,'Spezialitäten · Portal, Stand März 2024, vermutlich veraltet, vor Besuch prüfen'],
+   ['Tellersulz',6.80,'Vesperkarte (ab 18 Uhr) · Portal, Stand März 2024, vermutlich veraltet, vor Besuch prüfen'],
+   ['Backsteinkäse sauer',6.80,'Vesper · Portal, Stand März 2024, vermutlich veraltet, vor Besuch prüfen'],
+   ['Käsebrot',5.80,'Vesper · Portal, Stand März 2024, vermutlich veraltet, vor Besuch prüfen'],
+   ['Toast Hawaii',8.50,'Vesper · Portal, Stand März 2024, vermutlich veraltet, vor Besuch prüfen'],
+   ['Camembert',6.80,'Vesper · Portal, Stand März 2024, vermutlich veraltet, vor Besuch prüfen'],
+   ['Chicken-Nuggets mit Pommes',6.80,'Kinder / kleine Gerichte · Portal, Stand März 2024, vermutlich veraltet, vor Besuch prüfen'],
+   ['Pommes (Beilage)',3.50,'Beilagen · Portal, Stand März 2024, vermutlich veraltet, vor Besuch prüfen'],
+   ['Gemischtes Eis',4.00,'Eis · Mit Sahne 4,50 € · Portal, Stand März 2024, vermutlich veraltet, vor Besuch prüfen'],
+   ['Eiskaffee',4.80,'Eis · Portal, Stand März 2024, vermutlich veraltet, vor Besuch prüfen'],
+   ['Bananensplit',6.50,'Eis · Portal, Stand März 2024, vermutlich veraltet, vor Besuch prüfen'],
+   ['Eis mit heißen Himbeeren',6.50,'Eis · Portal, Stand März 2024, vermutlich veraltet, vor Besuch prüfen'],
+   ['Erdbeerbecher (nach Saison)',6.50,'Eis · Portal, Stand März 2024, vermutlich veraltet, vor Besuch prüfen']
+  ],
+  lunch:null,
+  wine:[['Weißwein (offen)',null,'Preis fehlt – Weißweinpreis fehlt komplett, keine Getränkepreise belegt']],
+  drinks:[['Bier: Gold Ochsen Hefeweizen / Pils / Original',null,'Nur Biersorten ohne Preis belegt – Preis fehlt'],['Getränke allgemein',null,'Keine Getränkepreise belegt – Preis fehlt']]},
+ {name:'Restaurant Zur Lochmühle',loc:'Gerbergasse 6, 89073 Ulm (Fischerviertel, an der Blau) · Tel 0731 67305 · Mo–So 11–23 Uhr, warme Küche bis 21 Uhr · Dienstag-Mittag möglich · 100 Plätze innen, 160 außen',src:'Offiziell',hint:'Offizielles PDF © 2026/1, Stand 8.12.2026 · Schwäbisch-bayerisch · Kein Beleg für selbst geklopft/dünn beim Schnitzel · Cordon Bleu nicht auf der Karte (nächstes Gericht: Allgäuer Schnitzel 22,80 €) · Keine Flaschenweinpreise belegt',
+  food:[
+   ['Kleiner gemischter Salatteller',7.40,'Vorspeisen'],
+   ['Schwäbisches Zweierlei',8.40,'Vorspeisen'],
+   ['Mühlenvorspeise',16.80,'Vorspeisen'],
+   ['Flädlesuppe',7.20,'Suppen'],
+   ['Maultasche in der Rinderbrühe',7.40,'Suppen'],
+   ['Zwiebelsuppe',8.20,'Suppen'],
+   ['Hausgemachte Käsespätzle mit braunen Zwiebeln und Blattsalat',17.80,'Vegetarisch · Käsespätzle'],
+   ['Tessiner Rösti',18.90,'Vegetarisch'],
+   ['Schlutzkrapfen',18.90,'Vegetarisch'],
+   ['Linsen mit Spätzle',17.80,'Schwäbisch'],
+   ['Lochmühle Maultaschen mit geschmälzten Zwiebeln und hausgemachtem Kartoffelsalat',16.80,'Schwäbisch · Maultaschen'],
+   ['Böff la Mott 2.0 Sauerbraten',28.50,'Schwäbisch'],
+   ['Allgäuer Schnitzel vom Schweinerücken im Eimantel, gefüllt mit Schinken und Käse',22.80,'Schwäbisch · Kein Cordon Bleu – nächstes Gericht zum Cordon Bleu'],
+   ['Zwiebelrostbraten vom Rinderrücken auf Kässpätzle',32.80,'Schwäbisch · Zwiebelrostbraten'],
+   ['Schweinebraten',18.50,'Schwäbisch'],
+   ['Mühlradteller',32.80,'Schwäbisch'],
+   ['Schwäbischer Filetteller',26.80,'Schwäbisch'],
+   ['Kleinere Portion bei Mühlrad-Gerichten','-2,10 €','Schwäbisch · Abzug'],
+   ['Walliser Rösti',18.90,'Pfanne / Grill'],
+   ['Schweineschnitzel Wiener Art mit Pommes',19.80,'Pfanne / Grill · Schnitzel Wiener Art · Kein Beleg für selbst geklopft/dünn'],
+   ['Putenschnitzel Wiener Art',20.80,'Pfanne / Grill'],
+   ['Salat Pute',19.80,'Pfanne / Grill'],
+   ['Rumpsteak ca. 250 g',33.80,'Pfanne / Grill'],
+   ['Lachsfilet',28.90,'Fisch'],
+   ['Garnelen im Kartoffelmantel',19.80,'Fisch'],
+   ['Kinder: Spätzle',5.90,'Kinder bis 14 Jahre'],
+   ['Kinder: Pommes',5.90,'Kinder bis 14 Jahre'],
+   ['Kinderschnitzel Wiener Art',10.80,'Kinder bis 14 Jahre'],
+   ['Kinder: Rahmschnitzel',10.80,'Kinder bis 14 Jahre'],
+   ['Beilage: Spätzle',5.90,'Beilagen'],
+   ['Beilage: Gemüse',5.90,'Beilagen'],
+   ['Beilage: Pommes',5.90,'Beilagen'],
+   ['Beilage: Kartoffelsalat',5.90,'Beilagen'],
+   ['Beilage: Krautsalat',5.90,'Beilagen'],
+   ['Beilage: Rosmarinkartoffeln',5.90,'Beilagen'],
+   ['Ulmer Wurstsalat',13.80,'Brotzeit'],
+   ['Allgäuer Wurstsalat',13.80,'Brotzeit'],
+   ['Apfelküchle',9.50,'Dessert'],
+   ['Schwäbische Nonnenfürzle',9.80,'Dessert'],
+   ['Gemischtes Eis',7.00,'Dessert'],
+   ['Cordon Bleu',null,'Nicht auf der Karte – Preis fehlt']
+  ],
+  lunch:{title:'Mittagstisch / Tageskarte wechselt täglich',items:[['Tageskarte',null,'Wechselt täglich, kein Preis online belegt – Preis fehlt · Mittags durchgehend geöffnet, Dienstag-Mittag möglich']]},
+  wine:[['Verrenberger Lindelberg Riesling',5.90,'0,25 l · Günstigstes Glas bei der Lochmühle'],['Stettener Heuchelberg Riesling',6.20,'0,25 l'],['Hagnauer Sonnenufer Müller-Thurgau',6.40,'0,25 l'],['Grüner Veltliner',6.40,'0,25 l'],['Pinot Grigio',7.20,'0,25 l'],['Weinschorle weiß',4.70,'0,25 l · Auch rot 4,70 €'],['Flaschenwein',null,'Keine Flaschenweinpreise belegt – Preis fehlt']],
+  drinks:[['Rotwein: Haberschlachter Heuchelberg',5.90,'0,25 l'],['Rotwein: Montepulciano',6.80,'0,25 l'],['Rotwein: Merlot',7.20,'0,25 l'],['Rotwein: Primitivo',7.20,'0,25 l'],['Rosé',6.20,'0,25 l'],['Weinschorle rot',4.70,'0,25 l']]}
+];
+
+/* ---------- Render Vergleich ---------- */
+function srcBadge(s){return '<span class="badge-src '+(s==='Portal'?'src-portal':'src-off')+'">'+s+'</span>';}
+var cg=document.getElementById('compareGrid');
+compare.forEach(function(cat){
+  var min=Math.min.apply(null,cat.rows.filter(function(r){return !r.stale;}).map(function(r){return r.p;}));
+  var html='<article class="card compare-card" data-cat="'+cat.id+'" data-search="'+(cat.title+' '+cat.rows.map(function(r){return r.r;}).join(' ')).toLowerCase()+'"><h3>'+cat.title+'</h3><div class="sub">'+cat.sub+'</div>';
+  cat.rows.forEach(function(r){
+    var cheap=!r.stale && r.p===min;
+    html+='<div class="row searchable '+(cheap?'is-cheap':'')+'" data-text="'+(cat.title+' '+r.r+' '+(r.note||'')).toLowerCase()+'"><div class="left"><div class="name">'+r.r+'</div><div class="tags">'+srcBadge(r.src)+(r.stale?'<span class="badge-src src-portal">vermutlich veraltet</span>':'')+(cheap?'<span class="badge-cheap">★ Günstigster</span>':'')+'</div>'+(r.note?'<div class="note">'+r.note+'</div>':'')+'</div><div class="price">'+fmt(r.p)+'</div></div>';
+  });
+  html+='</article>';
+  cg.innerHTML+=html;
+});
+
+/* ---------- Render Weißwein ---------- */
+var wt=document.getElementById('wineTable');
+wineCompare.forEach(function(w,i){
+  var cheap=w.cheap;
+  wt.innerHTML+='<div class="wine-row searchable '+(cheap?'is-cheap':'')+'" data-text="'+(w.w+' '+w.r+' weißwein wein').toLowerCase()+'"><div><div class="wname">'+w.w+' – '+w.r+'</div><div class="wmeta">'+w.size+(w.note?' · '+w.note:'')+'</div></div><div class="wprice">'+fmt(w.p)+(cheap?'<div><span class="badge-cheap">★ Günstigstes 0,25 l</span></div>':'')+'</div></div>';
+});
+
+/* ---------- Render Restaurants ---------- */
+function itemHtml(it,extra){
+  var name=it[0],p=it[1],d=it[2];
+  var price=p===null?'<b style="color:var(--muted);font-weight:600">Preis fehlt</b>':(typeof p==='string'?'<b>'+p+'</b>':'<b>'+fmt(p)+'</b>');
+  return '<div class="item searchable" data-text="'+((extra?extra+' ':'')+name+' '+(d||'')).toLowerCase()+'"><span>'+name+(d?'<span class="detail">'+d+'</span>':'')+'</span>'+price+'</div>';
+}
+var rg=document.getElementById('restGrid');
+rests.forEach(function(R){
+  var lunchText=R.lunch?(' mittagstisch '+R.lunch.title+' '+R.lunch.items.map(function(f){return f[0];}).join(' ')):'';
+  var allText=(R.name+' '+R.loc+' '+R.food.map(function(f){return f[0];}).join(' ')+' '+((R.wine||[]).map(function(f){return f[0];}).join(' '))+lunchText).toLowerCase();
+  var html='<article class="rest" data-text="'+allText+'"'+(R.lunch?' data-lunch="1"':'')+'><div class="rest-head"><div><h3>'+R.name+'</h3><div class="rest-loc">'+R.loc+(R.hint?' · '+R.hint:'')+'</div></div><div>'+srcBadge(R.src)+'</div></div><div class="rest-body">';
+  /* Speisekarte */
+  html+='<div class="block"><h4>Speisekarte</h4>'+R.food.map(itemHtml).join('')+'</div>';
+  /* Rechte Spalte */
+  html+='<div>';
+  html+='<div class="block"><h4>🍇 Weißwein</h4>'+(R.wine?R.wine.map(itemHtml).join(''):'<div class="missing">Weißweinpreis fehlt</div>')+'</div>';
+  html+='<div class="block"><h4>Mittagstisch</h4>'+(R.lunch?'<div class="small" style="font-weight:700;color:var(--ink)">'+R.lunch.title+'</div>'+R.lunch.items.map(function(it){return itemHtml(it,'mittagstisch '+R.lunch.title);}).join(''):'<div class="missing">Mittagstisch: Preis fehlt</div>')+'</div>';
+  html+='<div class="block small"><h4>Getränke (klein)</h4>'+(R.drinks?R.drinks.map(itemHtml).join(''):'<div class="missing">Preis fehlt</div>')+'</div>';
+  html+='</div></div></article>';
+  rg.innerHTML+=html;
+});
+
+/* ---------- Suche & Filter ---------- */
+var input=document.getElementById('search'), resultLine=document.getElementById('resultLine'), emptyState=document.getElementById('emptyState');
+var activeFilter='alle';
+function norm(s){return s.toLowerCase().replace(/ä/g,'a').replace(/ö/g,'o').replace(/ü/g,'u').replace(/ß/g,'ss');}
+function apply(){
+  var q=norm(input.value.trim());
+  var terms=q?q.split(/\s+/):[];
+  var visibleRests=0, visibleRows=0;
+  function matches(text){
+    if(activeFilter!=='alle' && norm(text).indexOf(norm(activeFilter))===-1 && !(activeFilter==='weißwein' && (norm(text).indexOf('wein')>-1||norm(text).indexOf('riesling')>-1||norm(text).indexOf('grauburgunder')>-1||norm(text).indexOf('chardonnay')>-1))) {
+      if(terms.length===0) return false;
+    }
+    if(terms.length===0) return true;
+    var t=norm(text);
+    return terms.every(function(term){return t.indexOf(term)>-1;});
+  }
+  /* Vergleichskarten */
+  document.querySelectorAll('.compare-card').forEach(function(card){
+    var rows=card.querySelectorAll('.searchable'); var any=false;
+    rows.forEach(function(row){
+      var show;
+      if(terms.length===0 && activeFilter==='alle') show=true;
+      else if(terms.length===0) show=norm(card.getAttribute('data-cat')).indexOf(norm(activeFilter))>-1 || norm(row.getAttribute('data-text')).indexOf(norm(activeFilter))>-1;
+      else show=matches(row.getAttribute('data-text'));
+      row.classList.toggle('hidden',!show); if(show){any=true;visibleRows++;}
+    });
+    card.classList.toggle('hidden',!any);
+  });
+  /* Wein rows: show container if any */
+  var wineAny=false;
+  document.querySelectorAll('#wineTable .searchable').forEach(function(row){
+    var show;
+    if(terms.length===0 && (activeFilter==='alle'||activeFilter==='weißwein')) show=true;
+    else if(terms.length===0) show=false;
+    else show=matches(row.getAttribute('data-text')+' weißwein');
+    row.classList.toggle('hidden',!show); if(show) wineAny=true;
+  });
+  document.getElementById('weisswein').classList.toggle('hidden',!wineAny && !(terms.length===0&&(activeFilter==='alle'||activeFilter==='weißwein')));
+  if(terms.length===0 && activeFilter==='alle'){document.querySelectorAll('#wineTable .searchable').forEach(function(r){r.classList.remove('hidden');});document.getElementById('weisswein').classList.remove('hidden');}
+  /* Restaurants: auf Item-Ebene filtern, wenn gesucht wird */
+  document.querySelectorAll('.rest').forEach(function(rest){
+    var items=rest.querySelectorAll('.searchable'); var any=false;
+    if(terms.length===0 && activeFilter==='alle'){items.forEach(function(i){i.classList.remove('hidden');});rest.classList.remove('hidden');visibleRests++;return;}
+    items.forEach(function(it){
+      var show=matches(it.getAttribute('data-text')) || matches(rest.getAttribute('data-text')) && terms.length>0 && norm(rest.getAttribute('data-text')).indexOf(terms[0])>-1 && it.getAttribute('data-text').length>0 && false;
+      /* einfacher: wenn Restaurantname matcht, alles zeigen */
+      if(terms.length && norm(rest.getAttribute('data-text')).indexOf(terms.join(' '))>-1) show=true;
+      if(activeFilter!=='alle' && terms.length===0){ show=norm(it.getAttribute('data-text')).indexOf(norm(activeFilter))>-1 || (activeFilter==='weißwein' && norm(it.getAttribute('data-text')).match(/riesling|grauburgunder|chardonnay|veltliner|weiss|weiß|bianco|pinot|scheurebe|heuchelberg/)); if(activeFilter==='mittagstisch'){ /* nur Rests mit Lunch */ show=!!rest.innerHTML; } }
+      it.classList.toggle('hidden',!show); if(show) any=true;
+    });
+    if(activeFilter==='mittagstisch' && terms.length===0){
+      /* Zeige nur Häuser mit belegtem Mittagstisch (data-lunch wird beim Rendern aus den Daten gesetzt) */
+      any = rest.hasAttribute('data-lunch');
+      if(any){items.forEach(function(i){i.classList.remove('hidden');});}
+    }
+    rest.classList.toggle('hidden',!any); if(any) visibleRests++;
+  });
+  var anyCompare=document.querySelectorAll('.compare-card:not(.hidden)').length>0;
+  document.getElementById('vergleich').classList.toggle('hidden',!anyCompare);
+  emptyState.style.display=(visibleRests===0 && !anyCompare && !wineAny)?'block':'none';
+  if(input.value.trim()||activeFilter!=='alle'){resultLine.textContent=visibleRests+' Restaurant(s) mit Treffern'+(anyCompare?' · Vergleich oben angepasst':'')+'. Gelb = günstigster belegter Preis.';}
+  else resultLine.textContent='';
+}
+input.addEventListener('input',apply);
+document.getElementById('clearBtn').addEventListener('click',function(){input.value='';activeFilter='alle';document.querySelectorAll('.chip').forEach(function(c){c.classList.toggle('active',c.getAttribute('data-filter')==='alle');});apply();input.focus();});
+document.getElementById('chips').addEventListener('click',function(e){var b=e.target.closest('.chip');if(!b)return;activeFilter=b.getAttribute('data-filter');document.querySelectorAll('.chip').forEach(function(c){c.classList.toggle('active',c===b);});apply();});
+document.querySelectorAll('[data-q]').forEach(function(b){b.addEventListener('click',function(){input.value=b.getAttribute('data-q');activeFilter='alle';document.querySelectorAll('.chip').forEach(function(c){c.classList.toggle('active',c.getAttribute('data-filter')==='alle');});apply();var target=document.querySelector('section[data-section]:not(.hidden)')||document.getElementById('restaurants');target.scrollIntoView({behavior:'smooth',block:'start'});});});
+apply();
+</script>
+</body>
+</html>
