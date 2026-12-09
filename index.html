@@ -4,6 +4,9 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="color-scheme" content="light dark">
+<meta name="page-version" content="21">
+<meta name="page-version-stand" content="2026-12-08T20:00:00+01:00">
+<!-- VERSIONIERUNG – verbindlich für jede künftige Änderung dieser Seite: Aktuell Version 21, Stand 8. Dezember 2026, 20:00 Uhr. Bei JEDER künftigen Änderung: Versionsnummer um genau 1 erhöhen (hier in diesem Kommentar, in den Meta-Angaben page-version / page-version-stand oben und in der sichtbaren Versionszeile direkt unter der Überschrift) und Datum/Uhrzeit (Stand) auf den Zeitpunkt der Änderung setzen. -->
 <link rel="icon" href="data:,">
 <title>Speisekarten Ulm – Preise vergleichen</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -176,7 +179,13 @@ mark{background:var(--amber-bg);color:inherit;padding:0 2px;border-radius:3px}
 .detail-menu h3{font-size:26px;margin:22px 0 8px}
 .detail-menu .dblock{background:var(--surface);border:1px solid var(--line);border-radius:16px;padding:6px 18px 14px;margin-top:12px}
 .detail-menu .dblock h4{font-size:12px;letter-spacing:.08em;text-transform:uppercase;color:var(--muted);margin:12px 0 6px;font-family:Archivo,sans-serif}
-body.detail-open .wrap>*:not(#detailView){display:none !important}
+.version-line{display:block;margin:14px 0 0;padding:12px 16px;background:#1d4d33;color:#fff;border-radius:12px;font-weight:800;font-size:17px;line-height:1.35;letter-spacing:.01em}
+body.detail-open .wrap{display:flex;flex-direction:column}
+body.detail-open .wrap>*:not(#detailView):not(.hero){display:none !important}
+body.detail-open .hero{order:0;padding:18px 0 0}
+body.detail-open .hero>*:not(.version-line){display:none !important}
+body.detail-open .hero .version-line{margin-top:0}
+body.detail-open #detailView{order:1}
 .leaflet-popup-content .mp-link{display:inline-block;margin-top:6px;font-weight:800;color:var(--green2)}
 </style>
 </head>
@@ -185,6 +194,7 @@ body.detail-open .wrap>*:not(#detailView){display:none !important}
   <div id="detailView" class="detail-view hidden" aria-live="polite"></div>
   <header class="hero">
     <h1>Speisekarten <em>Ulm &amp; Umgebung</em></h1>
+    <p class="version-line" data-version="21">Version 21 · Stand 8. Dezember 2026, 20:00 Uhr · 28 Restaurants</p>
     <p class="lead">Alle belegten Preise auf einen Blick – oben der Vergleich der Gerichte, die es fast überall gibt, darunter Weißwein und dann jedes Restaurant mit Speisekarte, Mittagstisch und Getränken. Tippe ein Gericht ein, z.&nbsp;B. „Maultaschen“, und du siehst sofort, wo es am billigsten ist.</p>
     <div class="meta">
       <span class="pill"><span class="dot"></span> Stand: 8. Dezember 2026</span>
