@@ -4,9 +4,9 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="color-scheme" content="light dark">
-<meta name="page-version" content="21">
-<meta name="page-version-stand" content="2026-12-08T20:00:00+01:00">
-<!-- VERSIONIERUNG – verbindlich für jede künftige Änderung dieser Seite: Aktuell Version 21, Stand 8. Dezember 2026, 20:00 Uhr. Bei JEDER künftigen Änderung: Versionsnummer um genau 1 erhöhen (hier in diesem Kommentar, in den Meta-Angaben page-version / page-version-stand oben und in der sichtbaren Versionszeile direkt unter der Überschrift) und Datum/Uhrzeit (Stand) auf den Zeitpunkt der Änderung setzen. -->
+<meta name="page-version" content="22">
+<meta name="page-version-stand" content="2026-12-09T14:00:00+01:00">
+<!-- VERSIONIERUNG – verbindlich für jede künftige Änderung dieser Seite: Aktuell Version 22, Stand 9. Dezember 2026, 14:00 Uhr. Bei JEDER künftigen Änderung: Versionsnummer um genau 1 erhöhen (hier in diesem Kommentar, in den Meta-Angaben page-version / page-version-stand oben und in der sichtbaren Versionszeile direkt unter der Überschrift) und Datum/Uhrzeit (Stand) auf den Zeitpunkt der Änderung setzen. -->
 <link rel="icon" href="data:,">
 <title>Speisekarten Ulm – Preise vergleichen</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -54,6 +54,13 @@ h1,h2,h3{font-family:Newsreader,Georgia,serif;line-height:1.05;margin:0}
 .chip.active{background:var(--green);color:#fff;border-color:var(--green)}
 @media(prefers-color-scheme:dark){.chip.active{color:#0f1a13}}
 .resultline{font-size:13px;color:var(--muted);margin-top:8px;min-height:18px}
+.open-now-btn{min-height:38px;padding:8px 14px;border-radius:999px;border:1.5px solid var(--green);background:var(--surface);color:var(--ink);font-weight:700;font-size:14px;cursor:pointer;font-family:inherit;display:inline-flex;align-items:center;gap:7px}
+.open-now-btn.active{background:var(--green);color:#fff;border-color:var(--green)}
+@media(prefers-color-scheme:dark){.open-now-btn.active{color:#0f1a13}}
+.on-dot{width:9px;height:9px;border-radius:50%;background:var(--green);flex:none}
+.open-now-btn.active .on-dot{background:#fff}
+@media(prefers-color-scheme:dark){.open-now-btn.active .on-dot{background:#0f1a13}}
+.opennow-note{margin-top:12px;background:var(--amber-bg);color:var(--amber-ink);border-radius:12px;padding:12px 14px;font-size:14px;font-weight:600;line-height:1.45}
 
 section{margin-top:34px}
 .sec-head{display:flex;align-items:end;justify-content:space-between;gap:16px;flex-wrap:wrap;margin-bottom:14px}
@@ -194,7 +201,7 @@ body.detail-open #detailView{order:1}
   <div id="detailView" class="detail-view hidden" aria-live="polite"></div>
   <header class="hero">
     <h1>Speisekarten <em>Ulm &amp; Umgebung</em></h1>
-    <p class="version-line" data-version="21">Version 21 · Stand 8. Dezember 2026, 20:00 Uhr · 28 Restaurants</p>
+    <p class="version-line" data-version="22">Version 22 · Stand 9. Dezember 2026, 14:00 Uhr · 28 Restaurants</p>
     <p class="lead">Alle belegten Preise auf einen Blick – oben der Vergleich der Gerichte, die es fast überall gibt, darunter Weißwein und dann jedes Restaurant mit Speisekarte, Mittagstisch und Getränken. Tippe ein Gericht ein, z.&nbsp;B. „Maultaschen“, und du siehst sofort, wo es am billigsten ist.</p>
     <div class="meta">
       <span class="pill"><span class="dot"></span> Stand: 8. Dezember 2026</span>
@@ -233,6 +240,7 @@ body.detail-open #detailView{order:1}
       <a class="btn btn-suggest" id="suggestJump" href="#vorschlagen">Restaurant vorschlagen</a>
     </div>
     <div class="chips" id="chips">
+      <button class="open-now-btn" id="openNowBtn" type="button" aria-pressed="false"><span class="on-dot"></span>Jetzt geöffnet (<span id="openNowCount">0</span>)</button>
       <button class="chip active" data-filter="alle">Alle</button>
       <button class="chip" data-filter="schnitzel">Schnitzel</button>
       <button class="chip" data-filter="maultaschen">Maultaschen</button>
@@ -270,6 +278,7 @@ body.detail-open #detailView{order:1}
       <div><h2>Alle Restaurants im Detail</h2><p>Tippe auf einen Wirtschaftsnamen – dort siehst du zuerst die Öffnungszeiten und dann die gesamte Karte. Pro Haus: Speisekarte, Mittagstisch extra, Weißwein ausführlich, Bier nur klein darunter. „Preis fehlt“ heißt: bis 8.12.2026 kein Preis belegt – nichts erfunden.</p></div>
     </div>
     <div class="rest-grid" id="restGrid"></div>
+    <div class="opennow-note hidden" id="openNowNote" aria-live="polite"></div>
     <div class="empty" id="emptyState">Kein Treffer für diese Suche. Tipp: kürzer suchen, z. B. nur „Schnitzel“ oder „Riesling“ – oder auf „Zurücksetzen“ tippen.</div>
   </section>
 
@@ -977,7 +986,7 @@ var rg=document.getElementById('restGrid');
 rests.forEach(function(R,Ridx){
   var lunchText=R.lunch?(' mittagstisch '+R.lunch.title+' '+R.lunch.items.map(function(f){return f[0];}).join(' ')):'';
   var allText=(R.name+' '+R.loc+' '+R.food.map(function(f){return f[0];}).join(' ')+' '+((R.wine||[]).map(function(f){return f[0];}).join(' '))+lunchText).toLowerCase();
-  var html='<article class="rest" data-text="'+allText+'"'+(R.lunch?' data-lunch="1"':'')+'><div class="rest-head"><div><h3>'+restLink(R.name,Ridx)+'</h3><div class="rest-loc">'+R.loc+(R.hint?' · '+R.hint:'')+'</div></div><div>'+srcBadge(R.src)+'</div></div><div class="rest-body">';
+  var html='<article class="rest" data-ridx="'+Ridx+'" data-text="'+allText+'"'+(R.lunch?' data-lunch="1"':'')+'><div class="rest-head"><div><h3>'+restLink(R.name,Ridx)+'</h3><div class="rest-loc">'+R.loc+(R.hint?' · '+R.hint:'')+'</div></div><div>'+srcBadge(R.src)+'</div></div><div class="rest-body">';
   /* Speisekarte */
   html+='<div class="block"><h4>Speisekarte</h4>'+R.food.map(itemHtml).join('')+'</div>';
   /* Rechte Spalte */
@@ -988,6 +997,55 @@ rests.forEach(function(R,Ridx){
   html+='</div></div></article>';
   rg.innerHTML+=html;
 });
+
+/* ---------- Jetzt geöffnet: hinterlegte Öffnungszeiten (Stand 8.12.2026) ---------- */
+/* d[0]=Sonntag bis d[6]=Samstag, Zeiten in Minuten ab Mitternacht, [von, bis). Fehlt ein Lokal in openInfo, konnten seine Öffnungszeiten nicht ermittelt werden oder sie sind widersprüchlich – es wird bei aktivem Filter ausgeblendet. */
+var openInfo={
+ 5:{d:[[[1020,1440]],null,null,[[1020,1440]],[[1020,1440]],[[1020,1440]],[[1020,1440]]]}, /* Zum Schatten: Mi–So ab 17 Uhr */
+ 17:{d:[[[660,1380]],null,null,[[660,1380]],[[660,1380]],[[660,1380]],[[660,1380]]]}, /* Silberwald: Mi–So 11–23 Uhr, Mo+Di Ruhetag */
+ 18:{d:[[[600,1320]],[[600,1320]],[[600,1320]],[[600,1320]],[[600,1320]],[[600,1320]],[[600,1320]]]}, /* Henry's: täglich 10–22 Uhr */
+ 19:{d:[[[600,1320]],[[600,1380]],[[600,1380]],[[600,1380]],[[600,1380]],null,[[600,1320]]]}, /* St. Martin: Mo–Do 10–23, Fr Ruhetag, Sa/So 10–22 Uhr */
+ 20:{d:[[[660,1440]],[[660,1440]],[[660,1440]],[[660,1440]],[[660,1440]],[[660,1440]],[[660,1440]]]}, /* Haberfelder: täglich ab 11 Uhr */
+ 22:{d:[[[720,840],[1050,1320]],[[1050,1320]],[[1050,1320]],[[1050,1320]],[[1050,1320]],[[1050,1320]],null],closed:['2026-12-23','2027-01-10']}, /* Adler Grimmelfingen: Mo–Fr 17:30–22, Sa Ruhetag, So 12–14 + 17:30–22 Uhr, Betriebsurlaub 23.12.–10.1. */
+ 23:{d:[[[630,840],[1020,1320]],[[1020,1320]],[[1020,1320]],null,[[1020,1320]],[[1020,1320]],[[1020,1320]]],holSun:true}, /* Posthorn: Mo/Di/Do/Fr/Sa 17–22, Mi Ruhetag, So/Feiertag 10:30–14 + 17–22 Uhr */
+ 25:{d:[[[600,840],[1020,1320]],[[600,840],[1020,1380]],[[600,840],[1020,1380]],[[600,840],[1020,1380]],[[600,840],[1020,1380]],[[600,840],[1020,1380]],null]}, /* 3 Mohren: Mo–Fr 10–14 + 17–23, Sa Ruhetag, So 10–14 + 17–22 Uhr (Portal) */
+ 26:{d:[[[660,1380]],[[660,1380]],[[660,1380]],[[660,1380]],[[660,1380]],[[660,1380]],[[660,1380]]]}, /* Lochmühle: täglich 11–23 Uhr */
+ 27:{d:[[[690,900],[960,1200]],null,null,[[690,840],[1020,1290]],[[690,840],[1020,1290]],[[690,840],[1020,1290]],[[690,840],[1020,1290]]]} /* Jakobsruhe: Mi–Sa 11:30–14 + 17–21:30, So 11:30–15 + 16–20 Uhr, Mo+Di Ruhetag */
+};
+var openHolidays=['2026-12-25','2026-12-26','2027-01-01','2027-01-06'];
+function openDateKey(dt){return dt.getFullYear()+'-'+('0'+(dt.getMonth()+1)).slice(-2)+'-'+('0'+dt.getDate()).slice(-2);}
+function openStatus(idx,now){
+  var info=openInfo[idx]; if(!info) return null;
+  now=now||new Date();
+  var key=openDateKey(now);
+  if(info.closed&&key>=info.closed[0]&&key<=info.closed[1]) return false;
+  var day=now.getDay();
+  if(info.holSun&&openHolidays.indexOf(key)>-1) day=0;
+  var iv=info.d[day]; if(!iv) return false;
+  var mins=now.getHours()*60+now.getMinutes();
+  for(var i=0;i<iv.length;i++){if(mins>=iv[i][0]&&mins<iv[i][1]) return true;}
+  return false;
+}
+function openCounts(){var o=0,u=0;for(var i=0;i<rests.length;i++){var s=openStatus(i);if(s===true)o++;else if(s===null)u++;}return{open:o,unknown:u};}
+var openNowActive=false;
+function refreshOpenBtn(){var c=openCounts();var el=document.getElementById('openNowCount');if(el)el.textContent=c.open;}
+function syncMapMarkers(){
+  if(!window.__ulmMarkers||!window.__ulmMap) return;
+  window.__ulmMarkers.forEach(function(m){
+    var show=!openNowActive||openStatus(m._ridx)===true;
+    if(show&&!m._onMap){m.addTo(window.__ulmMap);m._onMap=true;}
+    else if(!show&&m._onMap){window.__ulmMap.removeLayer(m);m._onMap=false;}
+  });
+}
+window.__ulmSyncMap=syncMapMarkers;
+document.getElementById('openNowBtn').addEventListener('click',function(){
+  openNowActive=!openNowActive;
+  window.__ulmOpenNowActive=openNowActive;
+  this.classList.toggle('active',openNowActive);
+  this.setAttribute('aria-pressed',openNowActive?'true':'false');
+  apply();
+});
+setInterval(function(){refreshOpenBtn();if(openNowActive)apply();},60000);
 
 /* ---------- Suche & Filter ---------- */
 var input=document.getElementById('search'), resultLine=document.getElementById('resultLine'), emptyState=document.getElementById('emptyState');
@@ -1030,8 +1088,9 @@ function apply(){
   if(terms.length===0 && activeFilter==='alle'){document.querySelectorAll('#wineTable .searchable').forEach(function(r){r.classList.remove('hidden');});document.getElementById('weisswein').classList.remove('hidden');}
   /* Restaurants: auf Item-Ebene filtern, wenn gesucht wird */
   document.querySelectorAll('.rest').forEach(function(rest){
+    var openGate=!openNowActive || openStatus(parseInt(rest.getAttribute('data-ridx'),10))===true;
     var items=rest.querySelectorAll('.searchable'); var any=false;
-    if(terms.length===0 && activeFilter==='alle'){items.forEach(function(i){i.classList.remove('hidden');});rest.classList.remove('hidden');visibleRests++;return;}
+    if(terms.length===0 && activeFilter==='alle'){items.forEach(function(i){i.classList.remove('hidden');});rest.classList.toggle('hidden',!openGate);if(openGate)visibleRests++;return;}
     items.forEach(function(it){
       var show=matches(it.getAttribute('data-text')) || matches(rest.getAttribute('data-text')) && terms.length>0 && norm(rest.getAttribute('data-text')).indexOf(terms[0])>-1 && it.getAttribute('data-text').length>0 && false;
       /* einfacher: wenn Restaurantname matcht, alles zeigen */
@@ -1044,16 +1103,28 @@ function apply(){
       any = rest.hasAttribute('data-lunch');
       if(any){items.forEach(function(i){i.classList.remove('hidden');});}
     }
+    if(!openGate) any=false;
     rest.classList.toggle('hidden',!any); if(any) visibleRests++;
   });
   var anyCompare=document.querySelectorAll('.compare-card:not(.hidden)').length>0;
   document.getElementById('vergleich').classList.toggle('hidden',!anyCompare);
   emptyState.style.display=(visibleRests===0 && !anyCompare && !wineAny)?'block':'none';
-  if(input.value.trim()||activeFilter!=='alle'){resultLine.textContent=visibleRests+' Restaurant(s) mit Treffern'+(anyCompare?' · Vergleich oben angepasst':'')+'. Gelb = günstigster belegter Preis.';}
-  else resultLine.textContent='';
+  var oc=openCounts();
+  var onNote=document.getElementById('openNowNote');
+  if(openNowActive){
+    onNote.classList.remove('hidden');
+    onNote.textContent=(oc.open===0?'Gerade ist keins der Lokale mit ermittelten Öffnungszeiten geöffnet. ':'')+oc.unknown+' von '+rests.length+' Lokalen werden ausgeblendet, weil ihre Öffnungszeiten nicht ermittelt werden konnten oder widersprüchlich sind.';
+    resultLine.textContent='Jetzt geöffnet: '+visibleRests+' Restaurant(s) werden angezeigt – nach Uhrzeit und Wochentag deines Geräts.';
+  } else {
+    onNote.classList.add('hidden');
+    if(input.value.trim()||activeFilter!=='alle'){resultLine.textContent=visibleRests+' Restaurant(s) mit Treffern'+(anyCompare?' · Vergleich oben angepasst':'')+'. Gelb = günstigster belegter Preis.';}
+    else resultLine.textContent='';
+  }
+  refreshOpenBtn();
+  syncMapMarkers();
 }
 input.addEventListener('input',apply);
-document.getElementById('clearBtn').addEventListener('click',function(){input.value='';activeFilter='alle';document.querySelectorAll('.chip').forEach(function(c){c.classList.toggle('active',c.getAttribute('data-filter')==='alle');});apply();input.focus();});
+document.getElementById('clearBtn').addEventListener('click',function(){input.value='';activeFilter='alle';openNowActive=false;window.__ulmOpenNowActive=false;var onb=document.getElementById('openNowBtn');onb.classList.remove('active');onb.setAttribute('aria-pressed','false');document.querySelectorAll('.chip').forEach(function(c){c.classList.toggle('active',c.getAttribute('data-filter')==='alle');});apply();input.focus();});
 document.getElementById('suggestJump').addEventListener('click',function(e){e.preventDefault();document.getElementById('vorschlagen').scrollIntoView({behavior:'smooth',block:'start'});setTimeout(function(){document.getElementById('sugName').focus({preventScroll:true});},650);});
 document.getElementById('chips').addEventListener('click',function(e){var b=e.target.closest('.chip');if(!b)return;activeFilter=b.getAttribute('data-filter');document.querySelectorAll('.chip').forEach(function(c){c.classList.toggle('active',c===b);});apply();});
 document.querySelectorAll('[data-q]').forEach(function(b){b.addEventListener('click',function(){input.value=b.getAttribute('data-q');activeFilter='alle';document.querySelectorAll('.chip').forEach(function(c){c.classList.toggle('active',c.getAttribute('data-filter')==='alle');});apply();var target=document.querySelector('section[data-section]:not(.hidden)')||document.getElementById('restaurants');target.scrollIntoView({behavior:'smooth',block:'start'});});});
@@ -1143,6 +1214,7 @@ document.getElementById('sugIssue').addEventListener('click',function(){
   var map=L.map('map',{scrollWheelZoom:false,dragging:false,touchZoom:false,doubleClickZoom:false,boxZoom:false,keyboard:false}); window.__ulmMap=map;
   L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png',{maxZoom:19,attribution:'&copy; <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap</a>-Mitwirkende'}).addTo(map);
   var bounds=[];
+  var markers=[];
   places.forEach(function(p,i){
     var icon=L.divIcon({className:'',html:'<div class="map-pin">'+(i+1)+'</div>',iconSize:[28,28],iconAnchor:[14,14],popupAnchor:[0,-14]});
     var ridx=-1; (function(){var t=p.n.toLowerCase(); /* map names match rests names mostly - use simple lookup via parent scope not available here, replicate */ })();
@@ -1150,10 +1222,15 @@ document.getElementById('sugIssue').addEventListener('click',function(){
     var pn=p.n.toLowerCase().replace(/ä/g,'a').replace(/ö/g,'o').replace(/ü/g,'u');
     if(pn.indexOf('lindenmeir')>-1)ridx=0; else if(pn.indexOf('klingenstein')>-1)ridx=1; else if(pn.indexOf('soflinger')>-1)ridx=2; else if(pn.indexOf('drei kannen')>-1)ridx=3; else if(pn.indexOf('gerberhaus')>-1)ridx=4; else if(pn.indexOf('schatten')>-1)ridx=5; else if(pn.indexOf('rossle')>-1)ridx=6; else if(pn.indexOf('stellwerk')>-1)ridx=7; else if(pn.indexOf('blauflesch')>-1)ridx=8; else if(pn.indexOf('neue welt')>-1)ridx=9; else if(pn.indexOf('allgauer')>-1)ridx=10; else if(pn.indexOf('seligweiler')>-1)ridx=12; else if(pn.indexOf('gut holz')>-1)ridx=13; else if(pn.indexOf('goldene traube')>-1)ridx=14; else if(pn.indexOf('insel vom stein')>-1)ridx=15; else if(pn.indexOf('finninger')>-1)ridx=16; else if(pn.indexOf('silberwald')>-1)ridx=17; else if(pn.indexOf('henry')>-1)ridx=18; else if(pn.indexOf('st. martin')>-1)ridx=19; else if(pn.indexOf('haberfelder')>-1)ridx=20; else if(pn.indexOf('adler')>-1)ridx=22; else if(pn.indexOf('hirsch')>-1&&pn.indexOf('grimmelfingen')===-1&&p.a.indexOf('Grimmelfingen')===-1&&p.a.indexOf('Dellmensingen')>-1)ridx=11; else if(pn.indexOf('hirsch')>-1)ridx=21; else if(pn.indexOf('posthorn')>-1)ridx=23; else if(pn.indexOf('kupferdach')>-1)ridx=24; else if(pn.indexOf('3 mohren')>-1)ridx=25; else if(pn.indexOf('lochmuhle')>-1)ridx=26; else if(pn.indexOf('jakobsruhe')>-1)ridx=27;
     var linkHtml=ridx>=0?'<br><a href="#detail" class="mp-link" data-rest-idx="'+ridx+'">Öffnungszeiten &amp; ganze Karte ansehen →</a>':'';
-    L.marker([p.lat,p.lng],{icon:icon}).addTo(map).bindPopup('<div class="mp-name">'+(i+1)+'. '+esc(p.n)+'</div><div class="mp-addr">'+esc(p.a)+'</div><div class="mp-price">'+esc(p.s)+'</div>'+linkHtml);
+    var mk=L.marker([p.lat,p.lng],{icon:icon});
+    mk.addTo(map);
+    mk.bindPopup('<div class="mp-name">'+(i+1)+'. '+esc(p.n)+'</div><div class="mp-addr">'+esc(p.a)+'</div><div class="mp-price">'+esc(p.s)+'</div>'+linkHtml);
+    mk._ridx=ridx; mk._onMap=true; markers.push(mk);
     bounds.push([p.lat,p.lng]);
   });
   map.fitBounds(bounds,{padding:[28,28]});
+  window.__ulmMarkers=markers;
+  if(window.__ulmSyncMap) window.__ulmSyncMap();
   var active=false;
   function setActive(on){
     active=on;
